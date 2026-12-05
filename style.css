@@ -218,3 +218,39 @@ footer { margin-top: 64px; padding: 20px 28px; border-top: 1px solid var(--line)
 footer a { color: var(--muted); }
 footer a:hover { color: var(--accent); }
 .foot-links { display: flex; flex-wrap: wrap; gap: 6px 18px; }
+
+/* ---------- Home: layout tabs and the extra layouts ---------- */
+.layouts { display: flex; gap: 4px; background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 3px; }
+.layouts button { border: 0; background: none; padding: 4px 12px; border-radius: 999px; font: 13px var(--sans); color: var(--muted); cursor: pointer; }
+.layouts button:hover { color: var(--accent); }
+.layouts button.on { background: var(--accent); color: #fff; }
+#spiral .halo { fill: #f1e4df; opacity: .5; }
+#spiral .trail { fill: none; stroke-width: 7; stroke-linecap: round; }
+#spiral .trail.odd { stroke: var(--accent); }
+#spiral .trail.even { stroke: #c08a6a; }
+#spiral .trail.faint { stroke: #c9a99a; stroke-width: 3; opacity: .6; }
+#spiral .trail.hl { stroke-width: 11; }
+#spiral .century-label.small text { font-size: 20px; }
+#spiral .century-label.left text { text-anchor: start; }
+#spiral .fband.odd, #spiral .tband.odd, #spiral .sector.odd { fill: #f5ead8; }
+#spiral .fband.even, #spiral .tband.even, #spiral .sector.even { fill: #e9d6b8; }
+#spiral .fband.hl, #spiral .tband.hl, #spiral .sector.hl { fill: #f4d9cc; }
+#spiral .axis { stroke: #9c7652; stroke-width: 3; }
+#spiral .stem { stroke: #b99772; stroke-width: 1.5; stroke-dasharray: 3 4; }
+#spiral .tick { fill: #9c7652; }
+#spiral .sector { stroke: #fffaf2; stroke-width: 3; }
+#spiral .dial-rim { fill: #fffaf2; stroke: #9c7652; stroke-width: 3; }
+#spiral .dial-tick { stroke: #9c7652; stroke-width: 2; }
+#spiral .hand { stroke: var(--accent); stroke-width: 6; stroke-linecap: round; }
+#spiral .hub { fill: var(--accent); }
+#spiral .dial-title { font: 600 34px var(--serif); fill: var(--ink); text-anchor: middle; }
+#spiral .dial-sub { font: 15px var(--sans); fill: var(--muted); text-anchor: middle; letter-spacing: .08em; text-transform: uppercase; }
+#spiral .leaf { fill: #8fae7e; opacity: .55; }
+#spiral .trunk { fill: #8a6646; }
+#spiral .branch-twig { fill: none; stroke: #8a6646; stroke-width: 6; stroke-linecap: round; }
+#spiral .root { fill: none; stroke: #8a6646; stroke-width: 10; stroke-linecap: round; }
+#spiral[data-layout="tree"] .thread { stroke: #f3e2c6; stroke-width: 4; }
+@media (max-width: 900px) {
+  .top { flex-wrap: wrap; }
+  .layouts { order: 3; width: 100%; overflow-x: auto; justify-content: space-between; }
+}

@@ -23,7 +23,7 @@ const TEXT = {
   fr: {
     navHome: "Accueil", navLine: "La lignée", navTree: "Arbre complet", footer: "Généalogie de la famille Goguel", updated: "Mise à jour le", legacy: "Ancien site", contact: "Contact",
     kicker: "Allondans · Pays de Montbéliard", title: "17 générations<br>de Goguel", titleLine: "17 générations de Goguel",
-    introHome: "Six siècles d'une même famille, lus comme les cernes d'un arbre&nbsp;: chaque anneau est un siècle, du cœur (1413) jusqu'à l'écorce (aujourd'hui).",
+    introHome: "Six siècles d'une même famille, de 1413 à aujourd'hui. Chaque jour, une nouvelle façon de les voir&nbsp;; les onglets en haut permettent de changer.",
     hintHome: "Survolez un cercle pour découvrir chaque génération, cliquez pour lire sa fiche.",
     btnLine: "Lire la lignée", btnTree: "Explorer l'arbre complet",
     introLine: "D'Huguenin Goguel, arbalétrier à Montbéliard en 1474, jusqu'à aujourd'hui : une lignée enracinée à Allondans, dans le pays de Montbéliard.",
@@ -40,12 +40,12 @@ const TEXT = {
     search: "Nom, lieu, année…", count: (n, all, names) => `${n} personne${n > 1 ? "s" : ""} sur ${all} · ${names} noms`, noName: "(sans nom)",
     at: "à", about: "vers", beforeD: "avant", after: "après", between: (a, b) => `entre ${a} et ${b}`, fromTo: (a, b) => `de ${a} à ${b}`,
     months: ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."],
-    titleHome: "Les Goguel · 17 générations", titleLinePage: "Les Goguel · La lignée", titleTree: "Les Goguel · Arbre complet",
+    titleHome: "Les Goguel · 17 générations", layouts: { rings: "Cernes", spiral: "Spirale", frieze: "Frise", clock: "Cadran", tree: "Arbre" }, titleLinePage: "Les Goguel · La lignée", titleTree: "Les Goguel · Arbre complet",
   },
   en: {
     navHome: "Home", navLine: "The line", navTree: "Full tree", footer: "Goguel family genealogy", updated: "Last updated", legacy: "Legacy site", contact: "Contact",
     kicker: "Allondans · Pays de Montbéliard, France", title: "17 generations<br>of Goguels", titleLine: "17 generations of Goguels",
-    introHome: "Six centuries of one family, read like the rings of a tree: each ring is a century, from the heart (1413) out to the bark (today).",
+    introHome: "Six centuries of one family, from 1413 to today. Each day brings a new way to see them; the tabs at the top let you switch.",
     hintHome: "Hover over a circle to discover each generation, click to open its card.",
     btnLine: "Read the line", btnTree: "Explore the full tree",
     introLine: "From Huguenin Goguel, crossbowman in Montbéliard in 1474, to today: a family rooted in Allondans, in the Pays de Montbéliard.",
@@ -62,7 +62,7 @@ const TEXT = {
     search: "Name, place, year…", count: (n, all, names) => `${n} of ${all} people · ${names} surnames`, noName: "(no surname)",
     at: "in", about: "about", beforeD: "before", after: "after", between: (a, b) => `between ${a} and ${b}`, fromTo: (a, b) => `from ${a} to ${b}`,
     months: ["Jan.", "Feb.", "Mar.", "Apr.", "May", "June", "July", "Aug.", "Sept.", "Oct.", "Nov.", "Dec."],
-    titleHome: "The Goguels · 17 generations", titleLinePage: "The Goguels · The line", titleTree: "The Goguels · Full tree",
+    titleHome: "The Goguels · 17 generations", layouts: { rings: "Rings", spiral: "Spiral", frieze: "Timeline", clock: "Clock", tree: "Tree" }, titleLinePage: "The Goguels · The line", titleTree: "The Goguels · Full tree",
   },
 };
 const T = TEXT[LANG];

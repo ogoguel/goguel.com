@@ -22,7 +22,7 @@
       </div>
       <p class="actions"><a class="btn" href="lignee.html" data-t="btnLine"></a><a class="btn ghost" href="arbre.html" data-t="btnTree"></a></p>
     </section>
-    <svg id="spiral" viewBox="-530 -530 1060 1060" role="img" aria-label="Les 17 générations dans les cernes d'un arbre"></svg>
+    <svg id="spiral" viewBox="-530 -530 1060 1060" role="img" aria-label="17 générations"></svg>
   </main>
 
   <footer><span data-t="footer">Généalogie de la famille Goguel</span></footer>
@@ -30,98 +30,180 @@
   <script src="data/data.js"></script>
   <script src="site.js"></script>
   <script>
-    // Guiot (before the line), then generations 1 to 17. Each sits in the tree ring of its birth century.
+    // ---------- The 17 generations, drawn in one of several layouts ----------
+    // Guiot (before the line), then generations 1 to 17. y = birth year.
     const steps = [[PRELUDE], ...LINE.map(g => [].concat(g))];
-
-    // Time runs outward: 1400 at the heart, 2060 at the bark
-    const Y0 = 1400, Y1 = 2060, R0 = 34, R1 = 470;
-    const rad = y => R0 + (y - Y0) * (R1 - R0) / (Y1 - Y0);
-    // Rings are not perfect circles: the same gentle wobble for every ring, like real wood
-    const wob = (t, r) => r * (1 + .022 * Math.sin(3 * t + 1.3) + .012 * Math.sin(7 * t + .4) + .005 * Math.sin(13 * t + 2));
-    const at = (t, r) => [wob(t, r) * Math.cos(t), wob(t, r) * Math.sin(t)];
-    const ring = r => {
-      let d = "";
-      for (let k = 0; k <= 180; k++) { const t = k / 180 * 2 * Math.PI; d += (k ? "L" : "M") + at(t, r).map(v => v.toFixed(1)).join(","); }
-      return d + "Z";
-    };
-
-    let html = `<path d="${ring(R1 + 22)}" class="bark"/>`;
-    // Century bands, outermost first so inner ones paint on top
-    for (let c = 21; c >= 15; c--) {
-      const outer = c === 21 ? Y1 : c * 100;
-      html += `<path d="${ring(rad(outer))}" class="band ${c % 2 ? "odd" : "even"}" data-c="${c}"/>`;
-    }
-    // Thin growth lines every 25 years
-    for (let y = 1425; y < Y1; y += 25) if (y % 100) html += `<path d="${ring(rad(y))}" class="grain"/>`;
-    html += `<circle r="${R0 - 8}" class="pith"/>`;
-
-    // Generations: radius = birth year, angle turns a fixed step each generation
-    const STEP = 1.32, START = -2.2;
-    const pts = steps.map((ids, i) => {
-      const y = born(ids[0]), t = START + i * STEP;
-      return { ids, i, y, t, xy: at(t, rad(y)) };
-    });
-
-    // The thread linking parent to child: interpolate angle and radius between consecutive generations
-    let thread = "";
-    pts.forEach((p, i) => {
-      if (!i) { thread = "M" + p.xy.join(","); return; }
-      const a = pts[i - 1];
-      for (let k = 1; k <= 24; k++) {
-        const f = k / 24, t = a.t + (p.t - a.t) * f, y = a.y + (p.y - a.y) * f;
-        thread += "L" + at(t, rad(y)).map(v => v.toFixed(1)).join(",");
-      }
-    });
-    html += `<path d="${thread}" class="thread"/>`;
-
-    // Century labels: in each band, at the middle of the widest gap between that band's circles
-    const norm = t => ((t % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
-    for (let c = 15; c <= 21; c++) {
-      const lo = c * 100 - 100, hi = c === 21 ? Y1 : c * 100, mid = (lo + hi) / 2;
-      const near = pts.filter(p => p.y > lo - 25 && p.y < hi + 25).map(p => norm(p.t)).sort((a, b) => a - b);
-      let best = Math.PI;
-      if (near.length) {
-        let gap = -1;
-        near.forEach((t, k) => {
-          const next = k + 1 < near.length ? near[k + 1] : near[0] + 2 * Math.PI;
-          if (next - t > gap) { gap = next - t; best = t + gap / 2; }
-        });
-      }
-      const [x, y] = at(best, rad(mid));
-      html += `<g class="century-label" data-c="${c}"><text x="${x}" y="${y + 4}">${T.centuryShort(c)}</text>
-        <text x="${x}" y="${y + 20}" class="span">${lo}–${Math.min(hi, 2026) - (c === 21 ? 0 : 1)}</text></g>`;
-    }
-
+    const base = steps.map((ids, i) => ({ ids, i, y: born(ids[0]) }));
+    const Y0 = 1400, Y1 = 2060;
+    const century = y => Math.floor(y / 100) + 1;
     const shortName = id => (P[id].g || "?").split(/\s+/).slice(0, 2).join(" ").replace(/ Dit$/, "");
-    pts.forEach(({ ids, i, t, xy: [x, y] }) => {
-      const size = i === 0 ? 15 : 19 + 7 * i / 17;
-      const ux = Math.cos(t), uy = Math.sin(t);
+    const label = ids => ids.length > 1 ? ids.map(x => P[x].g.split(" ")[0]).join(" & ") : shortName(ids[0]);
+    const fx = v => v.toFixed(1);
+    const centuries = []; for (let c = 15; c <= 21; c++) centuries.push(c);
+    const span = c => `${(c - 1) * 100}–${c === 21 ? 2026 : c * 100 - 1}`;
+
+    // One circle with its number or portrait, and its label placed along (ux, uy), away from the circle
+    function node({ ids, i }, x, y, size, ux, uy, delay = i) {
       const lx = x + ux * (size + 10), ly = y + uy * (size + 10);
       const anchor = Math.abs(ux) < 0.35 ? "middle" : ux > 0 ? "start" : "end";
       const dy = uy > 0.35 ? 12 : uy < -0.35 ? -16 : -2;
       const id = ids[0], pic = (P[id].i || []).find(p => p.k === "p");
-      const label = ids.length > 1 ? ids.map(x => P[x].g.split(" ")[0]).join(" & ") : shortName(id);
       const num = i === 0 ? "·" : i;
-      html += `<g class="node${i === 0 ? " pre" : ""}" data-i="${i}" style="animation-delay:${300 + i * 70}ms" tabindex="0">
-        <circle cx="${x}" cy="${y}" r="${size}" class="ring"/>
-        ${pic ? `<clipPath id="c${i}"><circle cx="${x}" cy="${y}" r="${size - 3}"/></clipPath>
-          <image href="img/${encodeURIComponent(pic.f)}" x="${x - size}" y="${y - size * 1.25}" width="${size * 2}" height="${size * 2.5}" clip-path="url(#c${i})" preserveAspectRatio="xMidYMid slice"/>
-          <circle cx="${x + size * .72}" cy="${y - size * .72}" r="10" class="badge"/><text x="${x + size * .72}" y="${y - size * .72 + 4}" class="badge-num">${num}</text>`
-        : `<text x="${x}" y="${y + size * .32}" class="num" style="font-size:${size * .9}px">${num}</text>`}
-        <text x="${lx}" y="${ly + dy}" text-anchor="${anchor}" class="label">${esc(label)}</text>
-        <text x="${lx}" y="${ly + dy + 16}" text-anchor="${anchor}" class="years">${esc(lifespan(id))}</text>
+      return `<g class="node${i === 0 ? " pre" : ""}" data-i="${i}" style="animation-delay:${200 + delay * 60}ms" tabindex="0">
+        <circle cx="${fx(x)}" cy="${fx(y)}" r="${size}" class="ring"/>
+        ${pic ? `<clipPath id="c${i}"><circle cx="${fx(x)}" cy="${fx(y)}" r="${size - 3}"/></clipPath>
+          <image href="img/${encodeURIComponent(pic.f)}" x="${fx(x - size)}" y="${fx(y - size * 1.25)}" width="${size * 2}" height="${size * 2.5}" clip-path="url(#c${i})" preserveAspectRatio="xMidYMid slice"/>
+          <circle cx="${fx(x + size * .72)}" cy="${fx(y - size * .72)}" r="10" class="badge"/><text x="${fx(x + size * .72)}" y="${fx(y - size * .72 + 4)}" class="badge-num">${num}</text>`
+        : `<text x="${fx(x)}" y="${fx(y + size * .32)}" class="num" style="font-size:${fx(size * .9)}px">${num}</text>`}
+        <text x="${fx(lx)}" y="${fx(ly + dy)}" text-anchor="${anchor}" class="label">${esc(label(ids))}</text>
+        <text x="${fx(lx)}" y="${fx(ly + dy + 16)}" text-anchor="${anchor}" class="years">${esc(lifespan(id))}</text>
       </g>`;
-    });
-    const svg = document.getElementById("spiral");
-    svg.innerHTML = html;
-
-    // Hover or focus: details in the side panel and the century lights up. Click: open the detailed card.
-    const info = document.getElementById("info"), intro = info.innerHTML;
-    function highlight(c) {
-      svg.querySelectorAll("[data-c]").forEach(el => el.classList.toggle("hl", +el.dataset.c === c));
     }
+    const path = pts => pts.map((p, k) => (k ? "L" : "M") + fx(p[0]) + "," + fx(p[1])).join("");
+
+    const LAYOUTS = {
+      // 1. Tree rings: each ring is a century, the heart is 1400
+      rings() {
+        const R0 = 34, R1 = 470, rad = y => R0 + (y - Y0) * (R1 - R0) / (Y1 - Y0);
+        const wob = (t, r) => r * (1 + .022 * Math.sin(3 * t + 1.3) + .012 * Math.sin(7 * t + .4) + .005 * Math.sin(13 * t + 2));
+        const at = (t, r) => [wob(t, r) * Math.cos(t), wob(t, r) * Math.sin(t)];
+        const ring = r => { const p = []; for (let k = 0; k <= 180; k++) p.push(at(k / 90 * Math.PI, r)); return path(p) + "Z"; };
+        let h = `<path d="${ring(R1 + 22)}" class="bark"/>`;
+        for (let c = 21; c >= 15; c--) h += `<path d="${ring(rad(c === 21 ? Y1 : c * 100))}" class="band ${c % 2 ? "odd" : "even"}" data-c="${c}"/>`;
+        for (let y = 1425; y < Y1; y += 25) if (y % 100) h += `<path d="${ring(rad(y))}" class="grain"/>`;
+        h += `<circle r="${R0 - 8}" class="pith"/>`;
+        const pts = base.map(p => ({ ...p, t: -2.2 + p.i * 1.32 }));
+        const line = [at(pts[0].t, rad(pts[0].y))];
+        pts.slice(1).forEach((p, k) => { const a = pts[k]; for (let j = 1; j <= 24; j++) { const f = j / 24; line.push(at(a.t + (p.t - a.t) * f, rad(a.y + (p.y - a.y) * f))); } });
+        h += `<path d="${path(line)}" class="thread"/>`;
+        const norm = t => ((t % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
+        centuries.forEach(c => {
+          const lo = c * 100 - 100, hi = c === 21 ? Y1 : c * 100;
+          const near = pts.filter(p => p.y > lo - 25 && p.y < hi + 25).map(p => norm(p.t)).sort((a, b) => a - b);
+          let best = Math.PI, gap = -1;
+          near.forEach((t, k) => { const n = k + 1 < near.length ? near[k + 1] : near[0] + 2 * Math.PI; if (n - t > gap) { gap = n - t; best = t + gap / 2; } });
+          const [x, y] = at(best, rad((lo + hi) / 2));
+          h += `<g class="century-label" data-c="${c}"><text x="${fx(x)}" y="${fx(y + 4)}">${T.centuryShort(c)}</text><text x="${fx(x)}" y="${fx(y + 20)}" class="span">${span(c)}</text></g>`;
+        });
+        pts.forEach(p => { const [x, y] = at(p.t, rad(p.y)); h += node(p, x, y, p.i === 0 ? 15 : 19 + 7 * p.i / 17, Math.cos(p.t), Math.sin(p.t)); });
+        return { box: "-530 -530 1060 1060", html: h };
+      },
+
+      // 2. Spiral: evenly spaced along an Archimedean spiral, the thread colored by century
+      spiral() {
+        const n = base.length, T0 = 1.3 * Math.PI, T1 = 6.1 * Math.PI, b = 430 / T1;
+        const th = i => Math.sqrt(T0 * T0 + (T1 * T1 - T0 * T0) * i / (n - 1));
+        const at = t => [b * t * Math.cos(t - Math.PI / 2), b * t * Math.sin(t - Math.PI / 2)];
+        let h = `<circle r="500" class="halo"/>`;
+        const tail = []; for (let t = T0 * .55; t <= T0; t += .05) tail.push(at(t));
+        h += `<path d="${path(tail)}" class="trail faint"/>`;
+        base.forEach((p, i) => {
+          if (!i) return;
+          const seg = []; for (let t = th(i - 1); t <= th(i) + .001; t += .03) seg.push(at(t));
+          const c = century(p.y);
+          h += `<path d="${path(seg)}" class="trail ${c % 2 ? "odd" : "even"}" data-c="${c}"/>`;
+        });
+        const end = []; for (let t = T1; t <= T1 + .6; t += .05) end.push(at(t));
+        h += `<path d="${path(end)}" class="trail faint"/>`;
+        let last = null;
+        base.forEach(p => {
+          const t = th(p.i), [x, y] = at(t), c = century(p.y);
+          if (c !== last && p.i) {   // century name just inside the first circle of each century
+            const [ix, iy] = [x * (1 - 52 / Math.hypot(x, y)), y * (1 - 52 / Math.hypot(x, y))];
+            h += `<g class="century-label small" data-c="${c}"><text x="${fx(ix)}" y="${fx(iy + 6)}">${T.centuryShort(c)}</text></g>`;
+            last = c;
+          }
+          h += node(p, x, y, 20 + 12 * p.i / 17, Math.cos(t - Math.PI / 2), Math.sin(t - Math.PI / 2));
+        });
+        return { box: "-530 -530 1060 1060", html: h };
+      },
+
+      // 3. Timeline: a horizontal frieze, one band per century, circles above and below the line
+      frieze() {
+        const W = 1500, H = 720, M = 70, xx = y => M + (y - Y0) * (W - 2 * M) / (2040 - Y0), mid = H / 2;
+        let h = "";
+        centuries.forEach(c => {
+          const a = xx((c - 1) * 100), z = xx(Math.min(c * 100, 2040));
+          h += `<rect x="${fx(a)}" y="40" width="${fx(z - a)}" height="${H - 80}" class="fband ${c % 2 ? "odd" : "even"}" data-c="${c}"/>
+            <g class="century-label" data-c="${c}"><text x="${fx((a + z) / 2)}" y="84">${T.centuryShort(c)}</text><text x="${fx((a + z) / 2)}" y="102" class="span">${span(c)}</text></g>`;
+        });
+        const levels = [-1, 1, -1.75, 1.75];
+        const pts = base.map((p, k) => ({ ...p, x: xx(p.y), yy: mid + levels[k % 4] * 95 }));
+        h += `<line x1="${M}" y1="${mid}" x2="${W - M}" y2="${mid}" class="axis"/>`;
+        pts.forEach(p => h += `<line x1="${fx(p.x)}" y1="${mid}" x2="${fx(p.x)}" y2="${fx(p.yy)}" class="stem"/><circle cx="${fx(p.x)}" cy="${mid}" r="4" class="tick"/>`);
+        let d = `M${fx(pts[0].x)},${fx(pts[0].yy)}`;
+        pts.slice(1).forEach((p, k) => { const a = pts[k], cx = (a.x + p.x) / 2; d += ` C${fx(cx)},${fx(a.yy)} ${fx(cx)},${fx(p.yy)} ${fx(p.x)},${fx(p.yy)}`; });
+        h += `<path d="${d}" class="thread"/>`;
+        pts.forEach(p => h += node(p, p.x, p.yy, p.i === 0 ? 14 : 18 + 6 * p.i / 17, 0, p.yy < mid ? -1 : 1));
+        return { box: `0 0 ${W} ${H}`, html: h };
+      },
+
+      // 4. Clock: six centuries around a dial, starting at the top and turning clockwise
+      clock() {
+        const ang = y => -Math.PI / 2 + (y - Y0) / (2040 - Y0) * 2 * Math.PI;
+        const at = (a, r) => [r * Math.cos(a), r * Math.sin(a)];
+        const R1 = 255, R2 = 455;
+        let h = `<circle r="${R2 + 14}" class="dial-rim"/>`;
+        centuries.forEach(c => {
+          const a0 = ang((c - 1) * 100), a1 = ang(Math.min(c * 100, 2040)), large = a1 - a0 > Math.PI ? 1 : 0;
+          const [x0, y0] = at(a0, R2), [x1, y1] = at(a1, R2), [x2, y2] = at(a1, R1), [x3, y3] = at(a0, R1);
+          h += `<path d="M${fx(x0)},${fx(y0)} A${R2},${R2} 0 ${large} 1 ${fx(x1)},${fx(y1)} L${fx(x2)},${fx(y2)} A${R1},${R1} 0 ${large} 0 ${fx(x3)},${fx(y3)}Z" class="sector ${c % 2 ? "odd" : "even"}" data-c="${c}"/>`;
+          const [lx, ly] = at((a0 + a1) / 2, R1 - 52);
+          h += `<g class="century-label" data-c="${c}"><text x="${fx(lx)}" y="${fx(ly + 4)}">${T.centuryShort(c)}</text><text x="${fx(lx)}" y="${fx(ly + 20)}" class="span">${span(c)}</text></g>`;
+        });
+        for (let y = Y0; y < 2040; y += 25) {
+          const [a, b] = at(ang(y), R2), [c2, d2] = at(ang(y), R2 - (y % 100 ? 10 : 22));
+          h += `<line x1="${fx(a)}" y1="${fx(b)}" x2="${fx(c2)}" y2="${fx(d2)}" class="dial-tick"/>`;
+        }
+        const pts = base.map((p, k) => ({ ...p, a: ang(p.y), r: k % 2 ? 325 : 395 }));
+        const line = [at(pts[0].a, pts[0].r)];
+        pts.slice(1).forEach((p, k) => { const q = pts[k]; for (let j = 1; j <= 16; j++) { const f = j / 16; line.push(at(q.a + (p.a - q.a) * f, q.r + (p.r - q.r) * f)); } });
+        h += `<path d="${path(line)}" class="thread"/>`;
+        // the hand points to today
+        const [hx, hy] = at(ang(2026), R1 - 110);
+        h += `<line x1="0" y1="0" x2="${fx(hx)}" y2="${fx(hy)}" class="hand"/><circle r="10" class="hub"/>
+          <text y="-40" class="dial-title">1413 – 2026</text><text y="-14" class="dial-sub">${LANG === "fr" ? "17 générations" : "17 generations"}</text>`;
+        pts.forEach(p => { const [x, y] = at(p.a, p.r); h += node(p, x, y, p.i === 0 ? 14 : 18 + 6 * p.i / 17, Math.cos(p.a), Math.sin(p.a)); });
+        return { box: "-560 -560 1120 1120", html: h };
+      },
+
+      // 5. Tree: the line climbs the trunk from the roots (1400) to the crown (today)
+      tree() {
+        const W = 1000, H = 1100, cx = W / 2, yy = y => 1000 - (y - Y0) * 860 / (2040 - Y0);
+        const sway = y => cx + 26 * Math.sin((y - Y0) / 90);
+        let h = "";
+        centuries.forEach(c => {
+          const a = yy(Math.min(c * 100, 2040)), z = yy((c - 1) * 100);
+          h += `<rect x="0" y="${fx(a)}" width="${W}" height="${fx(z - a)}" class="tband ${c % 2 ? "odd" : "even"}" data-c="${c}"/>
+            <g class="century-label left" data-c="${c}"><text x="40" y="${fx((a + z) / 2 + 4)}">${T.centuryShort(c)}</text><text x="40" y="${fx((a + z) / 2 + 20)}" class="span">${span(c)}</text></g>`;
+        });
+        // crown, roots, trunk
+        [[-150, 110, 120], [140, 120, 115], [0, 70, 140], [-70, 175, 100], [90, 185, 95], [-210, 190, 70], [220, 200, 70]].forEach(([dx, y, r]) =>
+          h += `<circle cx="${cx + dx}" cy="${y}" r="${r}" class="leaf"/>`);
+        h += `<path d="M${cx - 18},1000 C${cx - 70},1030 ${cx - 150},1040 ${cx - 230},1075 M${cx + 18},1000 C${cx + 70},1035 ${cx + 140},1045 ${cx + 220},1080 M${cx - 6},1000 C${cx - 20},1040 ${cx - 40},1060 ${cx - 60},1090 M${cx + 6},1000 C${cx + 25},1045 ${cx + 50},1065 ${cx + 80},1092" class="root"/>`;
+        const left = [], right = [];
+        for (let y = Y0; y <= 2040; y += 10) { const w = 46 - (y - Y0) / 640 * 26; left.push([sway(y) - w, yy(y)]); right.unshift([sway(y) + w, yy(y)]); }
+        h += `<path d="${path([...left, ...right])}Z" class="trunk"/>`;
+        const line = []; for (let y = base[0].y; y <= base[base.length - 1].y; y += 4) line.push([sway(y), yy(y)]);
+        h += `<path d="${path(line)}" class="thread"/>`;
+        // each generation sits on a small branch, alternately left and right of the trunk
+        base.forEach((p, k) => {
+          const side = k % 2 ? 1 : -1, tx = sway(p.y), y = yy(p.y), x = tx + side * 95;
+          h += `<path d="M${fx(tx)},${fx(y + 18)} Q${fx(tx + side * 50)},${fx(y + 14)} ${fx(x)},${fx(y)}" class="branch-twig"/>`;
+        });
+        base.forEach((p, k) => {
+          const side = k % 2 ? 1 : -1, x = sway(p.y) + side * 95, y = yy(p.y);
+          h += node(p, x, y, p.i === 0 ? 14 : 17 + 7 * p.i / 17, side, 0);
+        });
+        return { box: `0 0 ${W} ${H}`, html: h };
+      },
+    };
+    const ORDER = ["rings", "spiral", "frieze", "clock", "tree"];
+
+    const svg = document.getElementById("spiral"), info = document.getElementById("info"), intro = info.innerHTML;
+    function highlight(c) { svg.querySelectorAll("[data-c]").forEach(el => el.classList.toggle("hl", +el.dataset.c === c)); }
     function show(i) {
-      const { ids, y } = pts[i], c = Math.floor(y / 100) + 1;
+      const { ids, y } = base[i], c = century(y);
       highlight(c);
       const what = i === 0 ? T.firstMention : T.generation(i);
       info.innerHTML = `<p class="gen-label">${T.century(c)} · ${what}</p>` + ids.map(id => {
@@ -133,14 +215,31 @@
           ${note ? `<p class="muted">${esc(note)}</p>` : ""}`;
       }).join("");
     }
-    svg.querySelectorAll(".node").forEach(g => {
-      const i = +g.dataset.i;
-      g.addEventListener("mouseenter", () => show(i));
-      g.addEventListener("focus", () => show(i));
-      g.addEventListener("click", () => location.href = `lignee.html#${pts[i].ids[0]}`);
-      g.addEventListener("keydown", e => e.key === "Enter" && g.click());
-    });
+
+    function draw(name) {
+      const { box, html } = LAYOUTS[name]();
+      svg.setAttribute("viewBox", box);
+      svg.dataset.layout = name;
+      svg.innerHTML = html;
+      svg.querySelectorAll(".node").forEach(g => {
+        const i = +g.dataset.i;
+        g.addEventListener("mouseenter", () => show(i));
+        g.addEventListener("focus", () => show(i));
+        g.addEventListener("click", () => location.href = `lignee.html#${base[i].ids[0]}`);
+        g.addEventListener("keydown", e => e.key === "Enter" && g.click());
+      });
+      document.querySelectorAll(".layouts button").forEach(b => b.classList.toggle("on", b.dataset.layout === name));
+    }
     svg.addEventListener("mouseleave", () => { info.innerHTML = intro; highlight(0); });
+
+    // Tabs in the header; without a choice in the address (#spiral...), the layout changes every day
+    const tabs = document.createElement("div");
+    tabs.className = "layouts";
+    tabs.innerHTML = ORDER.map(n => `<button data-layout="${n}">${T.layouts[n]}</button>`).join("");
+    document.querySelector(".top nav").before(tabs);
+    tabs.addEventListener("click", e => { const n = e.target.dataset.layout; if (n) { history.replaceState(null, "", "#" + n); draw(n); } });
+    const today = ORDER[Math.floor(Date.now() / 86400000) % ORDER.length];
+    draw(ORDER.includes(location.hash.slice(1)) ? location.hash.slice(1) : today);
   </script>
 </body>
 </html>
