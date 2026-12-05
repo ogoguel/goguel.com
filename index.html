@@ -36,8 +36,6 @@
     const base = steps.map((ids, i) => ({ ids, i, y: born(ids[0]) }));
     const Y0 = 1400, Y1 = 2060;
     const century = y => Math.floor(y / 100) + 1;
-    const shortName = id => (P[id].g || "?").split(/\s+/).slice(0, 2).join(" ").replace(/ Dit$/, "");
-    const label = ids => ids.length > 1 ? ids.map(x => P[x].g.split(" ")[0]).join(" & ") : shortName(ids[0]);
     const fx = v => v.toFixed(1);
     const centuries = []; for (let c = 15; c <= 21; c++) centuries.push(c);
     const span = c => `${(c - 1) * 100}–${c === 21 ? 2026 : c * 100 - 1}`;
@@ -46,7 +44,6 @@
     function node({ ids, i }, x, y, size, ux, uy, delay = i) {
       const lx = x + ux * (size + 10), ly = y + uy * (size + 10);
       const anchor = Math.abs(ux) < 0.35 ? "middle" : ux > 0 ? "start" : "end";
-      const dy = uy > 0.35 ? 12 : uy < -0.35 ? -16 : -2;
       const id = ids[0], pic = null;   // no portraits on the home page: numbers only
       const num = i === 0 ? "·" : i;
       return `<g class="node${i === 0 ? " pre" : ""}" data-i="${i}" style="animation-delay:${200 + delay * 60}ms" tabindex="0">
@@ -55,14 +52,20 @@
           <image href="img/${encodeURIComponent(pic.f)}" x="${fx(x - size)}" y="${fx(y - size * 1.25)}" width="${size * 2}" height="${size * 2.5}" clip-path="url(#c${i})" preserveAspectRatio="xMidYMid slice"/>
           <circle cx="${fx(x + size * .72)}" cy="${fx(y - size * .72)}" r="10" class="badge"/><text x="${fx(x + size * .72)}" y="${fx(y - size * .72 + 4)}" class="badge-num">${num}</text>`
         : `<text x="${fx(x)}" y="${fx(y + size * .32)}" class="num" style="font-size:${fx(size * .9)}px">${num}</text>`}
-        <text x="${fx(lx)}" y="${fx(ly + dy)}" text-anchor="${anchor}" class="label">${esc(label(ids))}</text>
-        ${badge(ids, lx, ly + dy + 6, anchor)}
+        ${ids.map((pid, k) => {
+          // one block per person (full name, then dates badge), stacked away from the circle
+          const BH = 48, total = ids.length * BH;
+          const top = uy > 0.35 ? ly - 2 : uy < -0.35 ? ly - total + 6 : ly - total / 2 + 4;
+          const ty = top + k * BH + 14;
+          return `<text x="${fx(lx)}" y="${fx(ty)}" text-anchor="${anchor}" class="label">${esc(fullName(pid))}</text>
+            ${badge(pid, lx, ty + 6, anchor)}`;
+        }).join("")}
       </g>`;
     }
     // Dates badge under each name, colored by the century of birth, so the period reads at a glance
-    function badge(ids, x, y, anchor) {
-      const txt = ids.length > 1 ? ids.map(i => Math.round(born(i))).join(" · ") : lifespan(ids[0]);
-      const w = txt.length * 8.6 + 18, h = 24, c = century(born(ids[0]));
+    function badge(id, x, y, anchor) {
+      const txt = lifespan(id);
+      const w = txt.length * 8.6 + 18, h = 24, c = century(born(id));
       const bx = anchor === "middle" ? x - w / 2 : anchor === "start" ? x : x - w;
       return `<g class="badge-date c${c}"><rect x="${fx(bx)}" y="${fx(y)}" width="${fx(w)}" height="${h}" rx="12"/>
         <text x="${fx(bx + w / 2)}" y="${fx(y + 16.5)}">${esc(txt)}</text></g>`;
@@ -128,7 +131,7 @@
 
       // 3. Timeline: a horizontal frieze, one band per century, circles above and below the line
       frieze() {
-        const W = 1500, H = 720, M = 70, xx = y => M + (y - Y0) * (W - 2 * M) / (2040 - Y0), mid = H / 2;
+        const XW = 1500, W = 1620, H = 720, M = 70, xx = y => M + (y - Y0) * (XW - 2 * M) / (2040 - Y0), mid = H / 2;   // extra room on the right for the last names
         let h = "";
         centuries.forEach(c => {
           const a = xx((c - 1) * 100), z = xx(Math.min(c * 100, 2040));
@@ -137,12 +140,12 @@
         });
         const levels = [-1, 1, -1.75, 1.75];
         const pts = base.map((p, k) => ({ ...p, x: xx(p.y), yy: mid + levels[k % 4] * 95 }));
-        h += `<line x1="${M}" y1="${mid}" x2="${W - M}" y2="${mid}" class="axis"/>`;
+        h += `<line x1="${M}" y1="${mid}" x2="${XW - M}" y2="${mid}" class="axis"/>`;
         pts.forEach(p => h += `<line x1="${fx(p.x)}" y1="${mid}" x2="${fx(p.x)}" y2="${fx(p.yy)}" class="stem"/><circle cx="${fx(p.x)}" cy="${mid}" r="4" class="tick"/>`);
         let d = `M${fx(pts[0].x)},${fx(pts[0].yy)}`;
         pts.slice(1).forEach((p, k) => { const a = pts[k], cx = (a.x + p.x) / 2; d += ` C${fx(cx)},${fx(a.yy)} ${fx(cx)},${fx(p.yy)} ${fx(p.x)},${fx(p.yy)}`; });
         h += `<path d="${d}" class="thread"/>`;
-        pts.forEach(p => h += node(p, p.x, p.yy, p.i === 0 ? 14 : 18 + 6 * p.i / 17, 0, p.yy < mid ? -1 : 1));
+        pts.forEach(p => h += node(p, p.x, p.yy, p.i === 0 ? 14 : 18 + 6 * p.i / 17, p.ids.length > 1 ? 1 : 0, p.ids.length > 1 ? 0 : p.yy < mid ? -1 : 1));   // Nicolas & Marion: names to the right
         return { box: `0 0 ${W} ${H}`, html: h };
       },
 
@@ -163,7 +166,7 @@
           const [a, b] = at(ang(y), R2), [c2, d2] = at(ang(y), R2 - (y % 100 ? 10 : 22));
           h += `<line x1="${fx(a)}" y1="${fx(b)}" x2="${fx(c2)}" y2="${fx(d2)}" class="dial-tick"/>`;
         }
-        const pts = base.map((p, k) => ({ ...p, a: ang(p.y), r: k % 2 ? 325 : 395 }));
+        const pts = base.map((p, k) => ({ ...p, a: ang(p.y), r: k === 16 ? 325 : k === 17 ? 395 : k % 2 ? 325 : 395 }));  // the last two swap so their names don't meet
         const line = [at(pts[0].a, pts[0].r)];
         pts.slice(1).forEach((p, k) => { const q = pts[k]; for (let j = 1; j <= 16; j++) { const f = j / 16; line.push(at(q.a + (p.a - q.a) * f, q.r + (p.r - q.r) * f)); } });
         h += `<path d="${path(line)}" class="thread"/>`;
