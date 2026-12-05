@@ -201,10 +201,8 @@
     const ORDER = ["rings", "spiral", "frieze", "clock", "tree"];
 
     const svg = document.getElementById("spiral"), info = document.getElementById("info"), intro = info.innerHTML;
-    function highlight(c) { svg.querySelectorAll("[data-c]").forEach(el => el.classList.toggle("hl", +el.dataset.c === c)); }
     function show(i) {
       const { ids, y } = base[i], c = century(y);
-      highlight(c);
       const what = i === 0 ? T.firstMention : T.generation(i);
       info.innerHTML = `<p class="gen-label">${T.century(c)} · ${what}</p>` + ids.map(id => {
         const p = P[id], note = (p.n || "").split("\n").find(Boolean);
@@ -230,7 +228,7 @@
       });
       document.querySelectorAll(".layouts button").forEach(b => b.classList.toggle("on", b.dataset.layout === name));
     }
-    svg.addEventListener("mouseleave", () => { info.innerHTML = intro; highlight(0); });
+    svg.addEventListener("mouseleave", () => { info.innerHTML = intro; });
 
     // Tabs in the header; without a choice in the address (#spiral...), the layout changes every day
     const tabs = document.createElement("div");
