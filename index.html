@@ -56,8 +56,16 @@
           <circle cx="${fx(x + size * .72)}" cy="${fx(y - size * .72)}" r="10" class="badge"/><text x="${fx(x + size * .72)}" y="${fx(y - size * .72 + 4)}" class="badge-num">${num}</text>`
         : `<text x="${fx(x)}" y="${fx(y + size * .32)}" class="num" style="font-size:${fx(size * .9)}px">${num}</text>`}
         <text x="${fx(lx)}" y="${fx(ly + dy)}" text-anchor="${anchor}" class="label">${esc(label(ids))}</text>
-        <text x="${fx(lx)}" y="${fx(ly + dy + 16)}" text-anchor="${anchor}" class="years">${esc(lifespan(id))}</text>
+        ${badge(ids, lx, ly + dy + 6, anchor)}
       </g>`;
+    }
+    // Dates badge under each name, colored by the century of birth, so the period reads at a glance
+    function badge(ids, x, y, anchor) {
+      const txt = ids.length > 1 ? ids.map(i => Math.round(born(i))).join(" · ") : lifespan(ids[0]);
+      const w = txt.length * 8.6 + 18, h = 24, c = century(born(ids[0]));
+      const bx = anchor === "middle" ? x - w / 2 : anchor === "start" ? x : x - w;
+      return `<g class="badge-date c${c}"><rect x="${fx(bx)}" y="${fx(y)}" width="${fx(w)}" height="${h}" rx="12"/>
+        <text x="${fx(bx + w / 2)}" y="${fx(y + 16.5)}">${esc(txt)}</text></g>`;
     }
     const path = pts => pts.map((p, k) => (k ? "L" : "M") + fx(p[0]) + "," + fx(p[1])).join("");
 
@@ -83,7 +91,7 @@
           let best = Math.PI, gap = -1;
           near.forEach((t, k) => { const n = k + 1 < near.length ? near[k + 1] : near[0] + 2 * Math.PI; if (n - t > gap) { gap = n - t; best = t + gap / 2; } });
           const [x, y] = at(best, rad((lo + hi) / 2));
-          h += `<g class="century-label" data-c="${c}"><text x="${fx(x)}" y="${fx(y + 4)}">${T.centuryShort(c)}</text><text x="${fx(x)}" y="${fx(y + 20)}" class="span">${span(c)}</text></g>`;
+          h += `<g class="century-label c${c}" data-c="${c}"><text x="${fx(x)}" y="${fx(y + 4)}">${T.centuryShort(c)}</text><text x="${fx(x)}" y="${fx(y + 20)}" class="span">${span(c)}</text></g>`;
         });
         pts.forEach(p => { const [x, y] = at(p.t, rad(p.y)); h += node(p, x, y, p.i === 0 ? 15 : 19 + 7 * p.i / 17, Math.cos(p.t), Math.sin(p.t)); });
         return { box: "-530 -530 1060 1060", html: h };
@@ -101,7 +109,7 @@
           if (!i) return;
           const seg = []; for (let t = th(i - 1); t <= th(i) + .001; t += .03) seg.push(at(t));
           const c = century(p.y);
-          h += `<path d="${path(seg)}" class="trail ${c % 2 ? "odd" : "even"}" data-c="${c}"/>`;
+          h += `<path d="${path(seg)}" class="trail c${c}" data-c="${c}"/>`;
         });
         const end = []; for (let t = T1; t <= T1 + .6; t += .05) end.push(at(t));
         h += `<path d="${path(end)}" class="trail faint"/>`;
@@ -110,7 +118,7 @@
           const t = th(p.i), [x, y] = at(t), c = century(p.y);
           if (c !== last && p.i) {   // century name just inside the first circle of each century
             const [ix, iy] = [x * (1 - 52 / Math.hypot(x, y)), y * (1 - 52 / Math.hypot(x, y))];
-            h += `<g class="century-label small" data-c="${c}"><text x="${fx(ix)}" y="${fx(iy + 6)}">${T.centuryShort(c)}</text></g>`;
+            h += `<g class="century-label small c${c}" data-c="${c}"><text x="${fx(ix)}" y="${fx(iy + 6)}">${T.centuryShort(c)}</text></g>`;
             last = c;
           }
           h += node(p, x, y, 20 + 12 * p.i / 17, Math.cos(t - Math.PI / 2), Math.sin(t - Math.PI / 2));
@@ -125,7 +133,7 @@
         centuries.forEach(c => {
           const a = xx((c - 1) * 100), z = xx(Math.min(c * 100, 2040));
           h += `<rect x="${fx(a)}" y="40" width="${fx(z - a)}" height="${H - 80}" class="fband ${c % 2 ? "odd" : "even"}" data-c="${c}"/>
-            <g class="century-label" data-c="${c}"><text x="${fx((a + z) / 2)}" y="84">${T.centuryShort(c)}</text><text x="${fx((a + z) / 2)}" y="102" class="span">${span(c)}</text></g>`;
+            <g class="century-label c${c}" data-c="${c}"><text x="${fx((a + z) / 2)}" y="84">${T.centuryShort(c)}</text><text x="${fx((a + z) / 2)}" y="102" class="span">${span(c)}</text></g>`;
         });
         const levels = [-1, 1, -1.75, 1.75];
         const pts = base.map((p, k) => ({ ...p, x: xx(p.y), yy: mid + levels[k % 4] * 95 }));
@@ -149,7 +157,7 @@
           const [x0, y0] = at(a0, R2), [x1, y1] = at(a1, R2), [x2, y2] = at(a1, R1), [x3, y3] = at(a0, R1);
           h += `<path d="M${fx(x0)},${fx(y0)} A${R2},${R2} 0 ${large} 1 ${fx(x1)},${fx(y1)} L${fx(x2)},${fx(y2)} A${R1},${R1} 0 ${large} 0 ${fx(x3)},${fx(y3)}Z" class="sector ${c % 2 ? "odd" : "even"}" data-c="${c}"/>`;
           const [lx, ly] = at((a0 + a1) / 2, R1 - 52);
-          h += `<g class="century-label" data-c="${c}"><text x="${fx(lx)}" y="${fx(ly + 4)}">${T.centuryShort(c)}</text><text x="${fx(lx)}" y="${fx(ly + 20)}" class="span">${span(c)}</text></g>`;
+          h += `<g class="century-label c${c}" data-c="${c}"><text x="${fx(lx)}" y="${fx(ly + 4)}">${T.centuryShort(c)}</text><text x="${fx(lx)}" y="${fx(ly + 20)}" class="span">${span(c)}</text></g>`;
         });
         for (let y = Y0; y < 2040; y += 25) {
           const [a, b] = at(ang(y), R2), [c2, d2] = at(ang(y), R2 - (y % 100 ? 10 : 22));
@@ -175,7 +183,7 @@
         centuries.forEach(c => {
           const a = yy(Math.min(c * 100, 2040)), z = yy((c - 1) * 100);
           h += `<rect x="0" y="${fx(a)}" width="${W}" height="${fx(z - a)}" class="tband ${c % 2 ? "odd" : "even"}" data-c="${c}"/>
-            <g class="century-label left" data-c="${c}"><text x="40" y="${fx((a + z) / 2 + 4)}">${T.centuryShort(c)}</text><text x="40" y="${fx((a + z) / 2 + 20)}" class="span">${span(c)}</text></g>`;
+            <g class="century-label left c${c}" data-c="${c}"><text x="40" y="${fx((a + z) / 2 + 4)}">${T.centuryShort(c)}</text><text x="40" y="${fx((a + z) / 2 + 20)}" class="span">${span(c)}</text></g>`;
         });
         // crown, roots, trunk
         [[-150, 110, 120], [140, 120, 115], [0, 70, 140], [-70, 175, 100], [90, 185, 95], [-210, 190, 70], [220, 200, 70]].forEach(([dx, y, r]) =>

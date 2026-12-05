@@ -254,3 +254,17 @@ footer a:hover { color: var(--accent); }
   .top { flex-wrap: wrap; }
   .layouts { order: 3; width: 100%; overflow-x: auto; justify-content: space-between; }
 }
+
+/* Date badges and century colors on the home page */
+#spiral .badge-date text { font: 700 14px var(--sans); fill: #fff; text-anchor: middle; letter-spacing: .02em; }
+#spiral .badge-date rect { stroke: #fff; stroke-width: 1.5; }
+#spiral .c15 rect { fill: #6d4c8c; } #spiral .century-label.c15 text:first-child { fill: #6d4c8c; }
+#spiral .c16 rect { fill: #2f6f8f; } #spiral .century-label.c16 text:first-child { fill: #2f6f8f; }
+#spiral .c17 rect { fill: #3f7a4a; } #spiral .century-label.c17 text:first-child { fill: #3f7a4a; }
+#spiral .c18 rect { fill: #a07a1c; } #spiral .century-label.c18 text:first-child { fill: #a07a1c; }
+#spiral .c19 rect { fill: #b5562a; } #spiral .century-label.c19 text:first-child { fill: #b5562a; }
+#spiral .c20 rect { fill: #9a2d3e; } #spiral .century-label.c20 text:first-child { fill: #9a2d3e; }
+#spiral .c21 rect { fill: #24506e; } #spiral .century-label.c21 text:first-child { fill: #24506e; }
+@media (max-width: 600px) { #spiral .badge-date { display: inline; } }
+#spiral .trail.c15 { stroke: #6d4c8c; } #spiral .trail.c16 { stroke: #2f6f8f; } #spiral .trail.c17 { stroke: #3f7a4a; }
+#spiral .trail.c18 { stroke: #a07a1c; } #spiral .trail.c19 { stroke: #b5562a; } #spiral .trail.c20 { stroke: #9a2d3e; } #spiral .trail.c21 { stroke: #24506e; }
