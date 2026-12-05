@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Les Goguel · La lignée</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-title="titleLinePage">
+  <header class="top">
+    <a class="brand" href="index.html">Goguel</a>
+    <nav><a href="index.html" data-t="navHome">Accueil</a><a href="lignee.html" class="on" data-t="navLine">La lignée</a><a href="branches.html" data-t="navBranches">Deux branches</a><a href="arbre.html" data-t="navTree">Arbre complet</a></nav>
+  </header>
+
+  <section class="hero">
+    <h1 data-t="titleLine"></h1>
+    <p data-t="introLine"></p>
+    <img class="map" src="img/carte%20du%20pays%20de%20montb%C3%A9liard.jpg" alt="" data-t-alt="mapAlt" loading="lazy">
+  </section>
+
+  <main class="line" id="line"></main>
+
+
+  <footer>
+    <span data-t="footer">Généalogie de la famille Goguel</span>
+  </footer>
+
+  <script src="data/data.js"></script>
+  <script src="site.js"></script>
+  <script>
+    function fact(label, ev) {
+      const t = eventText(ev);
+      return t ? `<div><span>${label}</span>${esc(t)}</div>` : "";
+    }
+
+    // Spouse = the other parent of the next generation's person
+    function spouseToward(id, nextIds) {
+      for (const fid of P[id].fs || []) {
+        const fam = F[fid];
+        if (nextIds.some(n => fam.c.includes(n))) return { id: spouseIn(fam, id), fam };
+      }
+      return null;
+    }
+
+    function sib(id) {
+      return `<a class="sib sex-${P[id].x || "U"}" href="arbre.html#${id}">${esc(P[id].g || "?")}<small>${lifespan(id) || "&nbsp;"}</small></a>`;
+    }
+
+    function card(id, nextIds, cls = "") {
+      const p = P[id];
+      const sp = nextIds && spouseToward(id, nextIds);
+      const note = p.n ? [...new Set(p.n.split("\n").map(l => l.trim()).filter(Boolean))].slice(0, 3).join("\n") : "";
+      return `<article class="card ${cls}" id="${id}">
+        <div class="head">${photo(id)}<div>
+          <h3><a href="arbre.html#${id}">${esc(fullName(id))}</a></h3>
+          <div class="years">${lifespan(id) || "&nbsp;"}</div></div></div>
+        <div class="facts">
+          ${fact(T.birth, p.b || p.c)}${fact(T.death, p.d || p.u)}
+          ${p.o ? `<div><span>${T.job}</span>${esc(p.o)}</div>` : ""}
+          ${sp && sp.id ? `<div><span>${p.x === "F" ? T.husband : T.wife}</span>${personLink(sp.id)}${sp.fam.m ? ` <span class="muted" style="min-width:0">· ${T.marriage} ${esc(eventText(sp.fam.m))}</span>` : ""}</div>` : ""}
+        </div>
+        ${note ? `<p class="note">${esc(note)}</p>` : ""}
+        ${documents(id) ? `<div class="docs">${documents(id)}</div>` : ""}
+      </article>`;
+    }
+
+    let html = `<div class="gen"><div class="num"><small>${T.before}</small><b>·</b></div>
+      <div class="cards">${card(PRELUDE, null, "prelude")}</div></div>`;
+    let lastCentury = null;
+    LINE.forEach((g, i) => {
+      const ids = [].concat(g), next = [].concat(LINE[i + 1] || []);
+      const y = born(ids[0]);
+      const c = y ? Math.floor(y / 100) + 1 : null;
+      if (c && c !== lastCentury) {
+        html += `<div class="century">${T.century(c)}</div>`;
+        lastCentury = c;
+      }
+      // Brothers and sisters of the line's child: small cartouches beside the main card
+      const parent = i > 0 ? [].concat(LINE[i - 1])[0] : null;
+      const fam = parent && (P[parent].fs || []).map(f => F[f]).find(f => f.c.includes(ids[0]));
+      const sibs = fam ? fam.c.filter(c => !ids.includes(c)).sort((a, b) => (born(a) ?? 9999) - (born(b) ?? 9999)) : [];
+      html += `<div class="gen"><div class="num"><small>${T.gen}</small><b>${i + 1}</b></div>
+        <div class="cards">${ids.map(id => card(id, next)).join("")}</div>
+        ${sibs.length ? `<div class="sibs"><div class="sibs-head">${T.siblings}</div>${sibs.map(sib).join("")}</div>` : ""}</div>`;
+    });
+    document.getElementById("line").innerHTML = html;
+
+
+    if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
+  </script>
+</body>
+</html>

@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Les Goguel · Deux branches</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-title="titleBranchesPage">
+  <header class="top">
+    <a class="brand" href="index.html">Goguel</a>
+    <nav><a href="index.html" data-t="navHome">Accueil</a><a href="lignee.html" data-t="navLine">La lignée</a><a href="branches.html" class="on" data-t="navBranches">Deux branches</a><a href="arbre.html" data-t="navTree">Arbre complet</a></nav>
+  </header>
+
+  <section class="hero">
+    <h1 data-t="branchesTitle"></h1>
+    <p data-t="branchesIntro"></p>
+  </section>
+
+  <div class="branches-wrap"><svg id="branches" role="img"></svg></div>
+
+  <footer><span data-t="footer">Généalogie de la famille Goguel</span></footer>
+
+  <script src="data/data.js"></script>
+  <script src="site.js"></script>
+  <script>
+    // Three columns on a vertical time axis: the main line (left), Louise Emma's line (right),
+    // and below their marriage the shared line (middle).
+    const main = LINE.slice(0, LINE.indexOf(BRANCH_JOIN));           // Huguenin ... Jules
+    const shared = LINE.slice(LINE.indexOf(BRANCH_JOIN)).map(g => [].concat(g));   // Paul ... Nicolas & Marion
+    const XL = 360, XM = 480, XR = 600, W = 920;
+    const Y0 = 1420, Y1 = 2030, K = 2.1, TOP = 70;
+    const yy = y => TOP + (y - Y0) * K;
+
+    const yearOf = ids => {
+      const y = born([].concat(ids)[0]);
+      return y;
+    };
+    // A person with no birth or baptism year is placed halfway between their neighbours
+    const by = BRANCH.map(born);
+    by.forEach((y, k) => { if (y == null) by[k] = (by[k - 1] + by[k + 1]) / 2; });
+
+    const lastMain = main[main.length - 1], louise = BRANCH[BRANCH.length - 1];
+    const fam = Object.values(F).find(f => f.h === lastMain && f.w === louise);
+    const marriageYear = (fam && fam.m && year(fam.m)) || 1892;
+
+    let html = "";
+    // Century bands
+    for (let c = 15; c <= 21; c++) {
+      const a = Math.max(Y0, (c - 1) * 100), b = Math.min(Y1, c * 100);
+      html += `<rect x="0" y="${yy(a)}" width="${W}" height="${yy(b) - yy(a)}" class="cband ${c % 2 ? "odd" : "even"}"/>
+        <text x="24" y="${yy(a) + 34}" class="cband-label">${T.centuryShort(c)}</text>
+        <text x="24" y="${yy(a) + 52}" class="cband-years">${a}–${Math.min(b, 2026) - (c === 21 ? 0 : 1)}</text>`;
+    }
+
+    const yJ = yy(yearOf(lastMain)), yL = yy(by[by.length - 1]), yP = yy(yearOf(shared[0]));
+    const yM = (Math.max(yJ, yL) + yP) / 2;   // where the two lines meet: the marriage, between the parents and Paul
+    // Louise's line: splits from Isaac to Jean-Christophe, runs down, then curves back in at the marriage
+    const yJC = yy(by[0]), yI = yy(yearOf(BRANCH_SPLIT));
+    html += `<path class="lane branch" d="M${XL + 6},${yI} C${XL + 6},${yI + 40} ${XR},${yJC - 50} ${XR},${yJC} L${XR},${yL} C${XR},${yM - 10} ${XM + 6},${yM - 30} ${XM + 6},${yM}"/>`;
+
+    // Main line: straight down, then curving into the middle at the marriage
+    html += `<path class="lane main" d="M${XL},${yy(yearOf(main[0]))} L${XL},${yJ} C${XL},${yM - 10} ${XM - 6},${yM - 30} ${XM - 6},${yM}"/>`;
+    // Shared line: the two colors run side by side
+    const yEnd = yy(yearOf(shared[shared.length - 1]));
+    html += `<path class="lane main" d="M${XM - 6},${yM} L${XM - 6},${yEnd}"/>
+      <path class="lane branch" d="M${XM + 6},${yM} L${XM + 6},${yEnd}"/>
+      <g class="wedding"><circle cx="${XM - 6}" cy="${yM}" r="9"/><circle cx="${XM + 6}" cy="${yM}" r="9"/></g>
+      <text x="${XM - 26}" y="${yM + 5}" text-anchor="end" class="wedding-label">${esc(T.marriedIn(marriageYear))}</text>`;
+
+    // Column headers
+    html += `<text x="${XL}" y="${TOP - 34}" class="col-head main">${T.mainLine}</text>
+      <text x="${XR + 120}" y="${yJC - 40}" class="col-head branch">${T.louiseLine}</text>`;
+
+    // People
+    function node(ids, x, y, side, num, cls) {
+      ids = [].concat(ids);
+      const id = ids[0], anchor = side < 0 ? "end" : "start", tx = x + side * 26;
+      const name = ids.length > 1 ? ids.map(i => P[i].g.split(" ")[0]).join(" & ") + " Goguel" : fullName(id);
+      const years = ids.length > 1 ? (ids.every(i => P[i].v) ? T.living : ids.map(i => year(P[i].b)).join(", ")) : lifespan(id);
+      return `<a href="arbre.html#${id}" class="pnode ${cls}">
+        <circle cx="${x}" cy="${y}" r="15"/>
+        <text x="${x}" y="${y + 5}" class="pnum">${num}</text>
+        <text x="${tx}" y="${y}" text-anchor="${anchor}" class="pname">${esc(name)}</text>
+        <text x="${tx}" y="${y + 16}" text-anchor="${anchor}" class="pyears">${esc(years)}</text>
+      </a>`;
+    }
+    main.forEach((id, i) => html += node(id, XL, yy(yearOf(id)), -1, i + 1, "main"));
+    BRANCH.forEach((id, k) => html += node(id, XR, yy(by[k]), 1, "", "branch"));
+    shared.forEach((ids, k) => html += node(ids, XM, yy(yearOf(ids)), 1, main.length + k + 1, "shared"));
+
+    const svg = document.getElementById("branches");
+    svg.setAttribute("viewBox", `0 0 ${W} ${yy(Y1) + 10}`);
+    svg.setAttribute("aria-label", T.branchesTitle);
+    svg.innerHTML = html;
+  </script>
+</body>
+</html>

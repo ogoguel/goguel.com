@@ -1,0 +1,172 @@
+// Shared helpers for both pages. Data comes from data/data.js (window.GED), built by build.py.
+const P = GED.people, F = GED.fams;
+
+// The direct line, oldest first. The name passes from Huguenin to his daughter Sébillotte,
+// whose husband Girard Perrenon took the name "dit Goguel". Edit this list to change the line.
+const LINE = ["I220", "I224", "I951", "I45", "I43", "I42", "I41", "I37", "I33", "I23",
+              "I19", "I15", "I13", "I3", "I2", "I1", ["I1055", "I133"]];
+
+// A second Goguel line: Louise Emma Goguel married Jules (generation 13) and is Paul's mother.
+// Oldest first; it joins the main line at BRANCH_JOIN. Shown on branches.html only.
+const BRANCH = ["I39", "I35", "I27", "I21", "I17", "I14"];
+const BRANCH_JOIN = "I3";
+// Isaac (generation 7) is Jean-Christophe's father, per the family. The GED does not record this link yet.
+const BRANCH_SPLIT = "I41";
+
+const PRELUDE = "I95"; // Guiot Goguel, first written mention (1413), shown before the line
+
+// ---------- Language (French / English) ----------
+const LANG = localStorage.getItem("lang") || (navigator.language.startsWith("fr") ? "fr" : "en");
+document.documentElement.lang = LANG;
+
+const TEXT = {
+  fr: {
+    navHome: "Accueil", navLine: "La lignée", navTree: "Arbre complet", footer: "Généalogie de la famille Goguel",
+    kicker: "Allondans · Pays de Montbéliard", title: "17 générations<br>de Goguel", titleLine: "17 générations de Goguel",
+    introHome: "Six siècles d'une même famille, lus comme les cernes d'un arbre&nbsp;: chaque anneau est un siècle, du cœur (1413) jusqu'à l'écorce (aujourd'hui).",
+    hintHome: "Survolez un cercle pour découvrir chaque génération, cliquez pour lire sa fiche.",
+    btnLine: "Lire la lignée", btnTree: "Explorer l'arbre complet",
+    introLine: "D'Huguenin Goguel, arbalétrier à Montbéliard en 1474, jusqu'à aujourd'hui : une lignée enracinée à Allondans, dans le pays de Montbéliard.",
+    mapAlt: "Carte du pays de Montbéliard",
+    navBranches: "Deux branches", titleBranchesPage: "Les Goguel · Deux branches", branchesTitle: "Deux branches Goguel, séparées puis réunies",
+    branchesIntro: "Vers 1695, la lignée se sépare en deux : Jean-Christophe, fils d'Isaac, fonde une seconde branche. Deux siècles plus tard, en 1892, Jules Georges Frédéric Goguel épouse Louise Emma Goguel, issue de cette branche. Les deux lignées se rejoignent en leur fils Paul Edmond.",
+    mainLine: "Lignée principale", louiseLine: "Lignée de Louise Emma", unknownOrigin: "parents inconnus", marriedIn: y => `mariage ${y}`,
+    century: c => `${roman(c)}<sup>e</sup> siècle`, centuryShort: c => `${roman(c)}<tspan dy="-9" font-size="12">e</tspan>`,
+    gen: "gén.", before: "avant", generation: n => `génération ${n}`, firstMention: "première mention du nom",
+    birth: "Naissance", baptism: "Baptême", death: "Décès", burial: "Inhumation", job: "Métier",
+    husband: "Époux", wife: "Épouse", spouse: "Conjoint", father: "Père", mother: "Mère", marriage: "mariage",
+    born: f => f ? "Née" : "Né", unknown: "inconnu", living: "vivant", noChild: "Pas d'enfant connu",
+    children: "Enfants", notes: "Notes", documents: "Documents", ancestry: "Ascendance", unions: "Unions et enfants", siblings: "Frères et sœurs",
+    search: "Nom, lieu, année…", count: (n, all, names) => `${n} personne${n > 1 ? "s" : ""} sur ${all} · ${names} noms`, noName: "(sans nom)",
+    at: "à", about: "vers", beforeD: "avant", after: "après", between: (a, b) => `entre ${a} et ${b}`, fromTo: (a, b) => `de ${a} à ${b}`,
+    months: ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."],
+    titleHome: "Les Goguel · 17 générations", titleLinePage: "Les Goguel · La lignée", titleTree: "Les Goguel · Arbre complet",
+  },
+  en: {
+    navHome: "Home", navLine: "The line", navTree: "Full tree", footer: "Goguel family genealogy",
+    kicker: "Allondans · Pays de Montbéliard, France", title: "17 generations<br>of Goguels", titleLine: "17 generations of Goguels",
+    introHome: "Six centuries of one family, read like the rings of a tree: each ring is a century, from the heart (1413) out to the bark (today).",
+    hintHome: "Hover over a circle to discover each generation, click to open its card.",
+    btnLine: "Read the line", btnTree: "Explore the full tree",
+    introLine: "From Huguenin Goguel, crossbowman in Montbéliard in 1474, to today: a family rooted in Allondans, in the Pays de Montbéliard.",
+    mapAlt: "Map of the Pays de Montbéliard",
+    navBranches: "Two branches", titleBranchesPage: "The Goguels · Two branches", branchesTitle: "Two Goguel branches, apart and together again",
+    branchesIntro: "Around 1695 the line splits in two: Jean-Christophe, Isaac's son, starts a second branch. Two centuries later, in 1892, Jules Georges Frédéric Goguel married Louise Emma Goguel, a descendant of that branch. The two lines meet again in their son Paul Edmond.",
+    mainLine: "Main line", louiseLine: "Louise Emma's line", unknownOrigin: "parents unknown", marriedIn: y => `married ${y}`,
+    century: c => `${ordinal(c)} century`, centuryShort: c => roman(c),
+    gen: "gen.", before: "before", generation: n => `generation ${n}`, firstMention: "first mention of the name",
+    birth: "Born", baptism: "Baptized", death: "Died", burial: "Buried", job: "Occupation",
+    husband: "Husband", wife: "Wife", spouse: "Spouse", father: "Father", mother: "Mother", marriage: "married",
+    born: () => "Born", unknown: "unknown", living: "living", noChild: "No known children",
+    children: "Children", notes: "Notes", documents: "Documents", ancestry: "Ancestry", unions: "Marriages and children", siblings: "Brothers and sisters",
+    search: "Name, place, year…", count: (n, all, names) => `${n} of ${all} people · ${names} surnames`, noName: "(no surname)",
+    at: "in", about: "about", beforeD: "before", after: "after", between: (a, b) => `between ${a} and ${b}`, fromTo: (a, b) => `from ${a} to ${b}`,
+    months: ["Jan.", "Feb.", "Mar.", "Apr.", "May", "June", "July", "Aug.", "Sept.", "Oct.", "Nov.", "Dec."],
+    titleHome: "The Goguels · 17 generations", titleLinePage: "The Goguels · The line", titleTree: "The Goguels · Full tree",
+  },
+};
+const T = TEXT[LANG];
+
+function roman(n) {
+  return [[10, "X"], [9, "IX"], [5, "V"], [4, "IV"], [1, "I"]].reduce((s, [v, r]) => { while (n >= v) { s += r; n -= v; } return s; }, "");
+}
+function ordinal(n) {
+  return n + (n % 10 === 1 && n !== 11 ? "st" : n % 10 === 2 && n !== 12 ? "nd" : n % 10 === 3 && n !== 13 ? "rd" : "th");
+}
+
+// Static text: elements marked data-t="key" (innerHTML), data-t-placeholder, data-t-alt
+document.querySelectorAll("[data-t]").forEach(el => el.innerHTML = T[el.dataset.t]);
+document.querySelectorAll("[data-t-placeholder]").forEach(el => el.placeholder = T[el.dataset.tPlaceholder]);
+document.querySelectorAll("[data-t-alt]").forEach(el => el.alt = T[el.dataset.tAlt]);
+if (document.body.dataset.title) document.title = T[document.body.dataset.title];
+
+// Language switch in the top bar
+const nav = document.querySelector(".top nav");
+if (nav) {
+  const b = document.createElement("button");
+  b.className = "lang"; b.textContent = LANG === "fr" ? "EN" : "FR";
+  b.title = LANG === "fr" ? "English" : "Français";
+  b.onclick = () => { localStorage.setItem("lang", LANG === "fr" ? "en" : "fr"); location.reload(); };
+  nav.appendChild(b);
+}
+
+function esc(s) {
+  return String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
+// "BET 1510 AND 1530" -> "entre 1510 et 1530" / "between 1510 and 1530", "9 Jan 1797" -> "9 janv. 1797"
+const MONTH_KEYS = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
+function fmtDate(d) {
+  if (!d) return "";
+  d = d.replace(/\b(JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|OCT|NOV|DEC)\b/gi, m => T.months[MONTH_KEYS.indexOf(m.toUpperCase())]);
+  let m;
+  if ((m = d.match(/^BET (.*) AND (.*)$/i))) return T.between(m[1], m[2]);
+  if ((m = d.match(/^FROM (.*) TO (.*)$/i))) return T.fromTo(m[1], m[2]);
+  return d.replace(/^(ABT|EST|CAL)\b/i, T.about).replace(/^BEF\b/i, T.beforeD).replace(/^AFT\b/i, T.after);
+}
+
+// Birth (or baptism) year; "BET 1430 AND 1450" gives the middle
+function born(id) {
+  const ev = P[id].b || P[id].c, nums = ((ev && ev[0]) || "").match(/\d{4}/g) || [];
+  if (nums.length) return nums.reduce((a, b) => a + +b, 0) / nums.length;
+  // Living people have no dates on the public site: place them one generation after a parent
+  if (P[id].v) {
+    const { father, mother } = parentsOf(id), y = (father && born(father)) || (mother && born(mother));
+    return y ? y + 30 : null;
+  }
+  return null;
+}
+
+function year(ev) {
+  const m = ev && ev[0] && ev[0].match(/\d{3,4}/);
+  return m ? +m[0] : null;
+}
+
+function fullName(id) {
+  const p = P[id];
+  return p ? [p.g, p.s].filter(Boolean).join(" ") || "?" : "?";
+}
+
+function lifespan(id) {
+  const p = P[id];
+  if (p.v) return T.living;
+  const b = year(p.b) ?? year(p.c), d = year(p.d) ?? year(p.u);
+  if (!b && !d) return "";
+  return `${b ?? "?"} – ${d ?? ""}`.trim();
+}
+
+function eventText(ev) {
+  if (!ev) return "";
+  return [fmtDate(ev[0]), ev[1] ? T.at + " " + ev[1] : ""].filter(Boolean).join(" ");
+}
+
+function parentsOf(id) {
+  const fam = F[(P[id].fc || [])[0]];
+  return fam ? { father: fam.h, mother: fam.w, fam } : { father: "", mother: "" };
+}
+
+function spouseIn(fam, id) {
+  return fam.h === id ? fam.w : fam.h;
+}
+
+function personLink(id, extra = "") {
+  if (!id || !P[id]) return '<span class="muted">' + T.unknown + '</span>';
+  const ls = lifespan(id);
+  return `<a href="arbre.html#${id}" class="plink sex-${P[id].x || "U"}">${esc(fullName(id))}</a>` +
+    (ls ? ` <span class="muted">(${ls})</span>` : "") + extra;
+}
+
+function photo(id, cls = "avatar") {
+  const pic = ((P[id] || {}).i || []).find(i => i.k === "p");
+  return pic ? `<img class="${cls}" src="img/${encodeURIComponent(pic.f)}" alt="${esc(fullName(id))}">` : "";
+}
+
+// Unique scanned documents attached to a person, as clickable thumbnails
+function documents(id) {
+  const seen = new Set();
+  return ((P[id] || {}).i || []).filter(i => i.k === "d" && !seen.has(i.f) && seen.add(i.f)).map(i => {
+    const label = i.t || i.f.replace(/\.\w+$/, "").replace(/jepg$/, "");
+    return `<a class="doc" href="img/${encodeURIComponent(i.f)}" target="_blank" title="${esc(i.n || label)}">
+      <img src="img/${encodeURIComponent(i.f)}" alt="${esc(label)}" loading="lazy"><span>${esc(label)}</span></a>`;
+  }).join("");
+}

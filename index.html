@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Les Goguel · 17 générations</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="home" data-title="titleHome">
+  <header class="top">
+    <a class="brand" href="index.html">Goguel</a>
+    <nav><a href="index.html" class="on" data-t="navHome">Accueil</a><a href="lignee.html" data-t="navLine">La lignée</a><a href="branches.html" data-t="navBranches">Deux branches</a><a href="arbre.html" data-t="navTree">Arbre complet</a></nav>
+  </header>
+
+  <main class="spiral-page">
+    <section class="intro">
+      <p class="kicker" data-t="kicker"></p>
+      <h1 data-t="title"></h1>
+      <div id="info">
+        <p data-t="introHome"></p>
+        <p class="muted" data-t="hintHome"></p>
+      </div>
+      <p class="actions"><a class="btn" href="lignee.html" data-t="btnLine"></a><a class="btn ghost" href="arbre.html" data-t="btnTree"></a></p>
+    </section>
+    <svg id="spiral" viewBox="-530 -530 1060 1060" role="img" aria-label="Les 17 générations dans les cernes d'un arbre"></svg>
+  </main>
+
+  <footer><span data-t="footer">Généalogie de la famille Goguel</span></footer>
+
+  <script src="data/data.js"></script>
+  <script src="site.js"></script>
+  <script>
+    // Guiot (before the line), then generations 1 to 17. Each sits in the tree ring of its birth century.
+    const steps = [[PRELUDE], ...LINE.map(g => [].concat(g))];
+
+    // Time runs outward: 1400 at the heart, 2060 at the bark
+    const Y0 = 1400, Y1 = 2060, R0 = 34, R1 = 470;
+    const rad = y => R0 + (y - Y0) * (R1 - R0) / (Y1 - Y0);
+    // Rings are not perfect circles: the same gentle wobble for every ring, like real wood
+    const wob = (t, r) => r * (1 + .022 * Math.sin(3 * t + 1.3) + .012 * Math.sin(7 * t + .4) + .005 * Math.sin(13 * t + 2));
+    const at = (t, r) => [wob(t, r) * Math.cos(t), wob(t, r) * Math.sin(t)];
+    const ring = r => {
+      let d = "";
+      for (let k = 0; k <= 180; k++) { const t = k / 180 * 2 * Math.PI; d += (k ? "L" : "M") + at(t, r).map(v => v.toFixed(1)).join(","); }
+      return d + "Z";
+    };
+
+    let html = `<path d="${ring(R1 + 22)}" class="bark"/>`;
+    // Century bands, outermost first so inner ones paint on top
+    for (let c = 21; c >= 15; c--) {
+      const outer = c === 21 ? Y1 : c * 100;
+      html += `<path d="${ring(rad(outer))}" class="band ${c % 2 ? "odd" : "even"}" data-c="${c}"/>`;
+    }
+    // Thin growth lines every 25 years
+    for (let y = 1425; y < Y1; y += 25) if (y % 100) html += `<path d="${ring(rad(y))}" class="grain"/>`;
+    html += `<circle r="${R0 - 8}" class="pith"/>`;
+
+    // Generations: radius = birth year, angle turns a fixed step each generation
+    const STEP = 1.32, START = -2.2;
+    const pts = steps.map((ids, i) => {
+      const y = born(ids[0]), t = START + i * STEP;
+      return { ids, i, y, t, xy: at(t, rad(y)) };
+    });
+
+    // The thread linking parent to child: interpolate angle and radius between consecutive generations
+    let thread = "";
+    pts.forEach((p, i) => {
+      if (!i) { thread = "M" + p.xy.join(","); return; }
+      const a = pts[i - 1];
+      for (let k = 1; k <= 24; k++) {
+        const f = k / 24, t = a.t + (p.t - a.t) * f, y = a.y + (p.y - a.y) * f;
+        thread += "L" + at(t, rad(y)).map(v => v.toFixed(1)).join(",");
+      }
+    });
+    html += `<path d="${thread}" class="thread"/>`;
+
+    // Century labels: in each band, at the middle of the widest gap between that band's circles
+    const norm = t => ((t % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
+    for (let c = 15; c <= 21; c++) {
+      const lo = c * 100 - 100, hi = c === 21 ? Y1 : c * 100, mid = (lo + hi) / 2;
+      const near = pts.filter(p => p.y > lo - 25 && p.y < hi + 25).map(p => norm(p.t)).sort((a, b) => a - b);
+      let best = Math.PI;
+      if (near.length) {
+        let gap = -1;
+        near.forEach((t, k) => {
+          const next = k + 1 < near.length ? near[k + 1] : near[0] + 2 * Math.PI;
+          if (next - t > gap) { gap = next - t; best = t + gap / 2; }
+        });
+      }
+      const [x, y] = at(best, rad(mid));
+      html += `<g class="century-label" data-c="${c}"><text x="${x}" y="${y + 4}">${T.centuryShort(c)}</text>
+        <text x="${x}" y="${y + 20}" class="span">${lo}–${Math.min(hi, 2026) - (c === 21 ? 0 : 1)}</text></g>`;
+    }
+
+    const shortName = id => (P[id].g || "?").split(/\s+/).slice(0, 2).join(" ").replace(/ Dit$/, "");
+    pts.forEach(({ ids, i, t, xy: [x, y] }) => {
+      const size = i === 0 ? 15 : 19 + 7 * i / 17;
+      const ux = Math.cos(t), uy = Math.sin(t);
+      const lx = x + ux * (size + 10), ly = y + uy * (size + 10);
+      const anchor = Math.abs(ux) < 0.35 ? "middle" : ux > 0 ? "start" : "end";
+      const dy = uy > 0.35 ? 12 : uy < -0.35 ? -16 : -2;
+      const id = ids[0], pic = (P[id].i || []).find(p => p.k === "p");
+      const label = ids.length > 1 ? ids.map(x => P[x].g.split(" ")[0]).join(" & ") : shortName(id);
+      const num = i === 0 ? "·" : i;
+      html += `<g class="node${i === 0 ? " pre" : ""}" data-i="${i}" style="animation-delay:${300 + i * 70}ms" tabindex="0">
+        <circle cx="${x}" cy="${y}" r="${size}" class="ring"/>
+        ${pic ? `<clipPath id="c${i}"><circle cx="${x}" cy="${y}" r="${size - 3}"/></clipPath>
+          <image href="img/${encodeURIComponent(pic.f)}" x="${x - size}" y="${y - size * 1.25}" width="${size * 2}" height="${size * 2.5}" clip-path="url(#c${i})" preserveAspectRatio="xMidYMid slice"/>
+          <circle cx="${x + size * .72}" cy="${y - size * .72}" r="10" class="badge"/><text x="${x + size * .72}" y="${y - size * .72 + 4}" class="badge-num">${num}</text>`
+        : `<text x="${x}" y="${y + size * .32}" class="num" style="font-size:${size * .9}px">${num}</text>`}
+        <text x="${lx}" y="${ly + dy}" text-anchor="${anchor}" class="label">${esc(label)}</text>
+        <text x="${lx}" y="${ly + dy + 16}" text-anchor="${anchor}" class="years">${esc(lifespan(id))}</text>
+      </g>`;
+    });
+    const svg = document.getElementById("spiral");
+    svg.innerHTML = html;
+
+    // Hover or focus: details in the side panel and the century lights up. Click: open the detailed card.
+    const info = document.getElementById("info"), intro = info.innerHTML;
+    function highlight(c) {
+      svg.querySelectorAll("[data-c]").forEach(el => el.classList.toggle("hl", +el.dataset.c === c));
+    }
+    function show(i) {
+      const { ids, y } = pts[i], c = Math.floor(y / 100) + 1;
+      highlight(c);
+      const what = i === 0 ? T.firstMention : T.generation(i);
+      info.innerHTML = `<p class="gen-label">${T.century(c)} · ${what}</p>` + ids.map(id => {
+        const p = P[id], note = (p.n || "").split("\n").find(Boolean);
+        return `<h2>${esc(fullName(id))}</h2>
+          <p class="years-big">${esc(lifespan(id))}</p>
+          ${p.b || p.c ? `<p>${T.born(p.x === "F")} ${esc(eventText(p.b || p.c))}</p>` : ""}
+          ${p.o ? `<p>${esc(p.o)}</p>` : ""}
+          ${note ? `<p class="muted">${esc(note)}</p>` : ""}`;
+      }).join("");
+    }
+    svg.querySelectorAll(".node").forEach(g => {
+      const i = +g.dataset.i;
+      g.addEventListener("mouseenter", () => show(i));
+      g.addEventListener("focus", () => show(i));
+      g.addEventListener("click", () => location.href = `lignee.html#${pts[i].ids[0]}`);
+      g.addEventListener("keydown", e => e.key === "Enter" && g.click());
+    });
+    svg.addEventListener("mouseleave", () => { info.innerHTML = intro; highlight(0); });
+  </script>
+</body>
+</html>

@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Les Goguel · Arbre complet</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-title="titleTree">
+  <header class="top">
+    <a class="brand" href="index.html">Goguel</a>
+    <nav><a href="index.html" data-t="navHome">Accueil</a><a href="lignee.html" data-t="navLine">La lignée</a><a href="branches.html" data-t="navBranches">Deux branches</a><a href="arbre.html" class="on" data-t="navTree">Arbre complet</a></nav>
+  </header>
+
+  <div class="browser">
+    <aside class="side">
+      <div class="search">
+        <input id="q" type="search" data-t-placeholder="search" autocomplete="off">
+        <div class="count" id="count"></div>
+      </div>
+      <ul id="list"></ul>
+    </aside>
+    <main class="main" id="main"></main>
+  </div>
+
+  <footer>
+    <span data-t="footer">Généalogie de la famille Goguel</span>
+  </footer>
+
+  <script src="data/data.js"></script>
+  <script src="site.js"></script>
+  <script>
+    const ids = Object.keys(P).sort((a, b) =>
+      (P[a].s || "").localeCompare(P[b].s || "", "fr") || (P[a].g || "").localeCompare(P[b].g || "", "fr"));
+    const haystack = Object.fromEntries(ids.map(id => {
+      const p = P[id];
+      return [id, [fullName(id), p.b && p.b.join(" "), p.d && p.d.join(" "), p.o]
+        .join(" ").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase()];
+    }));
+
+    // ---- Left: searchable list, grouped by surname ----
+    function renderList() {
+      const q = document.getElementById("q").value.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
+      const words = q.split(/\s+/).filter(Boolean);
+      const hits = ids.filter(id => words.every(w => haystack[id].includes(w)));
+      let html = "", last = null;
+      for (const id of hits) {
+        const s = P[id].s || T.noName;
+        if (s !== last) { html += `<li class="letter">${esc(s)}</li>`; last = s; }
+        html += `<li><a href="#${id}" data-id="${id}"><span>${esc(P[id].g || "?")}</span><span class="muted">${lifespan(id)}</span></a></li>`;
+      }
+      document.getElementById("list").innerHTML = html;
+      document.getElementById("count").textContent =
+        T.count(hits.length, ids.length, new Set(ids.map(i => P[i].s)).size);
+      markCurrent();
+    }
+
+    function markCurrent() {
+      document.querySelectorAll("#list a").forEach(a => a.classList.toggle("on", a.dataset.id === current()));
+    }
+
+    // ---- Right: the person ----
+    function current() {
+      const id = location.hash.slice(1);
+      return P[id] ? id : "I1";
+    }
+
+    function box(id, self = false) {
+      if (id === null) return `<span class="box" style="visibility:hidden">&nbsp;<small>&nbsp;</small></span>`;
+      if (!id || !P[id]) return `<span class="box empty">${T.unknown}<small>&nbsp;</small></span>`;
+      return `<a class="box sex-${P[id].x || "U"} ${self ? "self" : ""}" href="#${id}">${esc(fullName(id))}<small>${lifespan(id) || "&nbsp;"}</small></a>`;
+    }
+
+    function pedigree(id) {
+      // columns: [id], [father, mother], [4 grandparents], [8 great-grandparents]
+      // "" = unknown parent of a known person, null = empty slot behind an unknown person
+      let cols = [[id]];
+      for (let g = 0; g < 3; g++) {
+        cols.push(cols[g].flatMap(x => x && P[x] ? [parentsOf(x).father, parentsOf(x).mother] : [null, null]));
+      }
+      while (cols.length > 1 && cols[cols.length - 1].every(x => !x)) cols.pop();
+      return `<div class="pedigree">${cols.map((c, i) =>
+        `<div class="col">${c.map(x => box(x, i === 0)).join("")}</div>`).join("")}</div>`;
+    }
+
+    function renderPerson() {
+      const id = current(), p = P[id];
+      const row = (label, v) => v ? `<div><span>${label}</span>${v}</div>` : "";
+      const par = parentsOf(id);
+      const fams = (p.fs || []).map(fid => {
+        const fam = F[fid], sp = spouseIn(fam, id);
+        return `<div class="fam">
+          <div>${p.x === "F" ? T.husband : p.x === "M" ? T.wife : T.spouse} : ${personLink(sp)}
+            ${fam.m ? `<span class="muted"> · ${T.marriage} ${esc(eventText(fam.m))}</span>` : ""}</div>
+          ${fam.c.length ? `<ul>${fam.c.map(c => `<li>${personLink(c)}</li>`).join("")}</ul>` : `<div class="muted">${T.noChild}</div>`}
+        </div>`;
+      }).join("");
+      const siblings = par.fam ? par.fam.c.filter(c => c !== id) : [];
+
+      document.getElementById("main").innerHTML = `
+        <div class="person-head">${photo(id)}<div>
+          <h1>${esc(fullName(id))}</h1>
+          <div class="sub">${lifespan(id)}${p.o ? " · " + esc(p.o) : ""}</div></div></div>
+
+        <div class="card facts" style="margin-top:20px">
+          ${row(T.birth, esc(eventText(p.b)))}${row(T.baptism, esc(eventText(p.c)))}
+          ${row(T.death, esc(eventText(p.d)))}${row(T.burial, esc(eventText(p.u)))}
+          ${row(T.father, personLink(par.father))}${row(T.mother, personLink(par.mother))}
+        </div>
+
+        ${p.n ? `<h2>${T.notes}</h2><p class="card note" style="border-left:3px solid var(--accent-soft)">${esc(p.n)}</p>` : ""}
+        ${documents(id) ? `<h2>${T.documents}</h2><div class="docs">${documents(id)}</div>` : ""}
+
+        <h2>${T.ancestry}</h2>
+        ${pedigree(id)}
+
+        ${fams ? `<h2>${T.unions}</h2>${fams}` : ""}
+        ${siblings.length ? `<h2>${T.siblings}</h2><ul>${siblings.map(s => `<li>${personLink(s)}</li>`).join("")}</ul>` : ""}
+      `;
+      document.title = `${fullName(id)} · Goguel`;
+      markCurrent();
+      window.scrollTo(0, 0);
+    }
+
+    document.getElementById("q").addEventListener("input", renderList);
+    window.addEventListener("hashchange", renderPerson);
+    renderList();
+    renderPerson();
+    const on = document.querySelector("#list a.on"), list = document.getElementById("list");
+    if (on) list.scrollTop = on.offsetTop - list.offsetTop - list.clientHeight / 2;
+  </script>
+</body>
+</html>

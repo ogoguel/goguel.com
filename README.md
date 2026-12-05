@@ -1,0 +1,10 @@
+# Genealogy website
+
+A small static website that presents a family history from a GEDCOM file.
+
+- `index.html`: the main line of descent, drawn as the rings of a tree trunk, one ring per century.
+- `lignee.html`: the same line as a detailed timeline.
+- `branches.html`: two branches of the family that split and meet again.
+- `arbre.html`: the full family tree, with search.
+
+The pages are plain HTML, CSS and JavaScript with no framework, in French and English. `build.py` (Python 3, no dependencies) converts a GEDCOM file into `data/data.js`; with `--hide-living` it keeps only the names of people who are probably alive.
