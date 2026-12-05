@@ -21,7 +21,7 @@ document.documentElement.lang = LANG;
 
 const TEXT = {
   fr: {
-    navHome: "Accueil", navLine: "La lignée", navTree: "Arbre complet", footer: "Généalogie de la famille Goguel",
+    navHome: "Accueil", navLine: "La lignée", navTree: "Arbre complet", footer: "Généalogie de la famille Goguel", updated: "Mise à jour le", legacy: "Ancien site", contact: "Contact",
     kicker: "Allondans · Pays de Montbéliard", title: "17 générations<br>de Goguel", titleLine: "17 générations de Goguel",
     introHome: "Six siècles d'une même famille, lus comme les cernes d'un arbre&nbsp;: chaque anneau est un siècle, du cœur (1413) jusqu'à l'écorce (aujourd'hui).",
     hintHome: "Survolez un cercle pour découvrir chaque génération, cliquez pour lire sa fiche.",
@@ -43,7 +43,7 @@ const TEXT = {
     titleHome: "Les Goguel · 17 générations", titleLinePage: "Les Goguel · La lignée", titleTree: "Les Goguel · Arbre complet",
   },
   en: {
-    navHome: "Home", navLine: "The line", navTree: "Full tree", footer: "Goguel family genealogy",
+    navHome: "Home", navLine: "The line", navTree: "Full tree", footer: "Goguel family genealogy", updated: "Last updated", legacy: "Legacy site", contact: "Contact",
     kicker: "Allondans · Pays de Montbéliard, France", title: "17 generations<br>of Goguels", titleLine: "17 generations of Goguels",
     introHome: "Six centuries of one family, read like the rings of a tree: each ring is a century, from the heart (1413) out to the bark (today).",
     hintHome: "Hover over a circle to discover each generation, click to open its card.",
@@ -79,6 +79,17 @@ document.querySelectorAll("[data-t]").forEach(el => el.innerHTML = T[el.dataset.
 document.querySelectorAll("[data-t-placeholder]").forEach(el => el.placeholder = T[el.dataset.tPlaceholder]);
 document.querySelectorAll("[data-t-alt]").forEach(el => el.alt = T[el.dataset.tAlt]);
 if (document.body.dataset.title) document.title = T[document.body.dataset.title];
+
+// Footer: contact, last update (the day data.js was built) and the legacy site
+const footer = document.querySelector("footer");
+if (footer) {
+  const d = GED.updated ? new Date(GED.updated + "T12:00:00").toLocaleDateString(LANG === "fr" ? "fr-FR" : "en-US",
+    { day: "numeric", month: "long", year: "numeric" }) : "";
+  footer.innerHTML = `<span>${T.footer}</span>
+    <span class="foot-links"><a href="mailto:webmaster@goguel.com">webmaster@goguel.com</a>
+    ${d ? `<span>${T.updated} ${d}</span>` : ""}
+    <a href="http://legacy.goguel.com">${T.legacy}</a></span>`;
+}
 
 // Language switch in the top bar
 const nav = document.querySelector(".top nav");

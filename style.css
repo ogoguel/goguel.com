@@ -213,3 +213,8 @@ footer { margin-top: 64px; padding: 20px 28px; border-top: 1px solid var(--line)
   .sibs-head { width: 100%; }
 }
 @media (max-width: 760px) { .sibs { margin-left: 70px; } }
+
+/* Footer links */
+footer a { color: var(--muted); }
+footer a:hover { color: var(--accent); }
+.foot-links { display: flex; flex-wrap: wrap; gap: 6px 18px; }
