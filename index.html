@@ -47,7 +47,7 @@
       const lx = x + ux * (size + 10), ly = y + uy * (size + 10);
       const anchor = Math.abs(ux) < 0.35 ? "middle" : ux > 0 ? "start" : "end";
       const dy = uy > 0.35 ? 12 : uy < -0.35 ? -16 : -2;
-      const id = ids[0], pic = (P[id].i || []).find(p => p.k === "p");
+      const id = ids[0], pic = null;   // no portraits on the home page: numbers only
       const num = i === 0 ? "·" : i;
       return `<g class="node${i === 0 ? " pre" : ""}" data-i="${i}" style="animation-delay:${200 + delay * 60}ms" tabindex="0">
         <circle cx="${fx(x)}" cy="${fx(y)}" r="${size}" class="ring"/>
