@@ -268,3 +268,28 @@ footer a:hover { color: var(--accent); }
 @media (max-width: 600px) { #spiral .badge-date { display: inline; } }
 #spiral .trail.c15 { stroke: #6d4c8c; } #spiral .trail.c16 { stroke: #2f6f8f; } #spiral .trail.c17 { stroke: #3f7a4a; }
 #spiral .trail.c18 { stroke: #a07a1c; } #spiral .trail.c19 { stroke: #b5562a; } #spiral .trail.c20 { stroke: #9a2d3e; } #spiral .trail.c21 { stroke: #24506e; }
+
+/* ---------- Overview: the whole tree, zoomable ---------- */
+.overview-page footer { margin-top: 0; }
+.ov-wrap { position: relative; height: calc(100vh - 57px); overflow: hidden; background: var(--card); }
+#ov { width: 100%; height: 100%; display: block; cursor: grab; touch-action: none; user-select: none; }
+#ov:active { cursor: grabbing; }
+.ov-band { fill: var(--bg); }
+.ov-marriage { fill: none; stroke: #b9ad9c; stroke-width: 2; }
+.ov-kids { fill: none; stroke: #cfc5b6; stroke-width: 1.5; }
+.ov-kids.on-line { stroke: var(--accent); stroke-width: 3; }
+.ov-node rect { fill: #fff; stroke: var(--line); stroke-width: 1.2; }
+.ov-node.sex-M rect { stroke: var(--male); }
+.ov-node.sex-F rect { stroke: var(--female); }
+.ov-node.in-line rect { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 2.5; }
+.ov-node.found rect { stroke: #d08a1c; stroke-width: 5; }
+.ov-node:hover rect { fill: #fbf3e6; }
+.ov-name { font: 600 13px var(--sans); fill: var(--ink); }
+.ov-years { font: 12px var(--sans); fill: var(--muted); }
+#ov.far text { display: none; }
+.ov-tools { position: absolute; top: 14px; right: 14px; display: flex; gap: 6px; }
+.ov-tools input { width: 260px; padding: 7px 10px; border: 1px solid var(--line); border-radius: 8px; font: 14px var(--sans); background: #fff; }
+.ov-tools button { width: 36px; height: 34px; border: 1px solid var(--line); border-radius: 8px; background: #fff; font-size: 18px; cursor: pointer; color: var(--ink); }
+.ov-tools button:hover { color: var(--accent); border-color: var(--accent); }
+.ov-hint { position: absolute; left: 14px; bottom: 6px; margin: 0; font-size: 13px; color: var(--muted); background: rgba(255,253,249,.85); padding: 4px 8px; border-radius: 6px; }
+@media (max-width: 700px) { .ov-tools input { width: 150px; } .ov-hint { display: none; } }
