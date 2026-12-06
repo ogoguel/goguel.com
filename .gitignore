@@ -1,6 +1,5 @@
 .DS_Store
 __pycache__/
 # Raw GEDCOM and local notes: kept on this machine only
-data/goguel.ged
 DEPLOY.md
 data/rapport_*
