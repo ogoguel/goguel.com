@@ -575,7 +575,17 @@
 2 GIVN Fernand Jules Vital
 1 SEX M
 1 BIRT
-2 DATE 1941
+2 DATE 24 Nov 1942
+2 PLAC , Nœux-les-Mines, Pas-de-Calais, ,
+2 SOUR @S5@
+3 PAGE Fichier des décès 2019, ligne 215583, acte 110
+3 QUAY 2
+1 DEAT
+2 DATE 30 Mar 2019
+2 PLAC , Le Port-Marly, Yvelines, ,
+2 SOUR @S5@
+3 PAGE Fichier des décès 2019, ligne 215583, acte 110
+3 QUAY 2
 1 _UID B0FF7055A7736A4790E7DDBE9039E2D0CCFE
 1 FAMS @F7@
 1 CHAN
@@ -586,6 +596,18 @@
 2 SURN Blaszczyk
 2 GIVN Hélène
 1 SEX F
+1 BIRT
+2 DATE 14 Dec 1941
+2 PLAC , Nœux-les-Mines, Pas-de-Calais, ,
+2 SOUR @S6@
+3 PAGE Fichier des décès 2022, ligne 253658, acte 15
+3 QUAY 2
+1 DEAT
+2 DATE 4 May 2022
+2 PLAC , Noyers, Eure, ,
+2 SOUR @S6@
+3 PAGE Fichier des décès 2022, ligne 253658, acte 15
+3 QUAY 2
 1 _UID 1ECE551124C02B41B8AEBA767F770A69A166
 1 FAMS @F7@
 1 FAMC @F21@
@@ -599,6 +621,16 @@
 1 SEX F
 1 BIRT
 2 DATE 29 May 1925
+2 PLAC , Lakocin, , Pologne
+2 SOUR @S7@
+3 PAGE Fichier des décès 2016, ligne 135740, acte 26
+3 QUAY 2
+1 DEAT
+2 DATE 24 Feb 2016
+2 PLAC , Nœux-les-Mines, Pas-de-Calais, ,
+2 SOUR @S7@
+3 PAGE Fichier des décès 2016, ligne 135740, acte 26
+3 QUAY 2
 1 _UID 6BF283DFFE018748A3E6F04A2BEFD47FBD30
 1 FAMS @F21@
 1 FAMC @F22@
@@ -1260,6 +1292,10 @@
 1 SEX M
 1 BIRT
 2 DATE 8 Dec 1901
+2 PLAC , Szadłowice, , Pologne
+2 SOUR @S8@
+3 PAGE Naissances 1901, paroisse de Szadłowice, acte 97
+3 QUAY 2
 1 _UID 780F1ABAFA640C4190E880527EB8A93E6D26
 1 FAMS @F22@
 1 FAMC @F45@
@@ -1324,6 +1360,7 @@
 1 SEX M
 1 _UID 14014B98C527A340B5C9EE8611A3C51E50D6
 1 FAMS @F46@
+1 FAMC @F452@
 1 CHAN
 2 DATE 24 Dec 2001
 3 TIME 00:00:00
@@ -1334,6 +1371,7 @@
 1 SEX F
 1 _UID 8807AD0969D6E940A57B06F72975F8F555B0
 1 FAMS @F46@
+1 FAMC @F453@
 1 CHAN
 2 DATE 24 Dec 2001
 3 TIME 00:00:00
@@ -14680,6 +14718,12 @@
 1 HUSB @I86@
 1 WIFE @I87@
 1 CHIL @I83@
+1 MARR
+2 DATE 1893
+2 PLAC , Gębice, , Pologne
+2 SOUR @S9@
+3 PAGE Mariages 1893, paroisse de Gębice, acte 12
+3 QUAY 2
 0 @F47@ FAM
 1 _UID F3EE4342AC92F74AB0B43D945C2251CBB4BD
 1 HUSB @I90@
@@ -17378,4 +17422,80 @@
 1 PUBL Institut national de la statistique et des études économiques, via matchID (deces.matchid.io)
 1 NOTE Fichier 1992, ligne 209104. https://deces.matchid.io/id/Cgzvs6mmG-Hq
 1 REFN Cgzvs6mmG-Hq
+0 @I1056@ INDI
+1 NAME Józef /Szablewski/
+2 SURN Szablewski
+2 GIVN Józef
+1 SEX M
+1 NOTE Père de Bernard Szablewski, nommé dans l'acte de mariage de son fils (Gębice, 1893, acte 12).
+1 SOUR @S9@
+2 PAGE Mariages 1893, paroisse de Gębice, acte 12
+2 QUAY 2
+1 FAMS @F452@
+0 @I1057@ INDI
+1 NAME Marianna /Gąsiecka/
+2 SURN Gąsiecka
+2 GIVN Marianna
+1 SEX F
+1 NOTE Mère de Bernard Szablewski, nommée dans l'acte de mariage de son fils (Gębice, 1893, acte 12).
+1 SOUR @S9@
+2 PAGE Mariages 1893, paroisse de Gębice, acte 12
+2 QUAY 2
+1 FAMS @F452@
+0 @I1058@ INDI
+1 NAME Jan /Szymański/
+2 SURN Szymański
+2 GIVN Jan
+1 SEX M
+1 NOTE Père de Marianna Szymańska, nommé dans l'acte de mariage de sa fille (Gębice, 1893, acte 12).
+1 SOUR @S9@
+2 PAGE Mariages 1893, paroisse de Gębice, acte 12
+2 QUAY 2
+1 FAMS @F453@
+0 @I1059@ INDI
+1 NAME Franciszka /Ogryczak/
+2 SURN Ogryczak
+2 GIVN Franciszka
+1 SEX F
+1 NOTE Mère de Marianna Szymańska, nommée dans l'acte de mariage de sa fille (Gębice, 1893, acte 12).
+1 SOUR @S9@
+2 PAGE Mariages 1893, paroisse de Gębice, acte 12
+2 QUAY 2
+1 FAMS @F453@
+0 @F452@ FAM
+1 HUSB @I1056@
+1 WIFE @I1057@
+1 CHIL @I86@
+0 @F453@ FAM
+1 HUSB @I1058@
+1 WIFE @I1059@
+1 CHIL @I87@
+0 @S5@ SOUR
+1 TITL INSEE, fichier des personnes décédées — Fernand Jules Vital Godart
+1 AUTH INSEE
+1 PUBL Institut national de la statistique et des études économiques, via matchID (deces.matchid.io)
+1 NOTE Fichier 2019, ligne 215583. https://deces.matchid.io/id/_3rM4Z9XNxf_
+1 REFN _3rM4Z9XNxf_
+0 @S6@ SOUR
+1 TITL INSEE, fichier des personnes décédées — Hélène Blaszczyk
+1 AUTH INSEE
+1 PUBL Institut national de la statistique et des études économiques, via matchID (deces.matchid.io)
+1 NOTE Fichier 2022, ligne 253658. https://deces.matchid.io/id/Wg_K6ZvAeXIv
+1 REFN Wg_K6ZvAeXIv
+0 @S7@ SOUR
+1 TITL INSEE, fichier des personnes décédées — Wanda Victoire Sobecka
+1 AUTH INSEE
+1 PUBL Institut national de la statistique et des études économiques, via matchID (deces.matchid.io)
+1 NOTE Fichier 2016, ligne 135740. https://deces.matchid.io/id/-HastzNXkDS6
+1 REFN -HastzNXkDS6
+0 @S8@ SOUR
+1 TITL Geneteka — naissance d'Antoni Sobecki, Szadłowice, 1901, acte 97 (parents : Ignacy Sobecki et Paulina Kołodziejska)
+1 AUTH Polskie Towarzystwo Genealogiczne
+1 PUBL Index Geneteka, geneteka.genealodzy.pl (région kujawsko-pomorskie)
+1 NOTE https://geneteka.genealodzy.pl/index.php?op=gt&lang=fra&bdm=B&w=02kp&rid=B&search_lastname=Sobecki&search_name=Antoni&from_date=1901&to_date=1901
+0 @S9@ SOUR
+1 TITL Geneteka — mariage de Bernard Szablewski et Marianna Szymańska, Gębice, 1893, acte 12 (parents : Józef Szablewski et Marianna Gąsiecka ; Jan Szymański et Franciszka Ogryczak)
+1 AUTH Polskie Towarzystwo Genealogiczne
+1 PUBL Index Geneteka, geneteka.genealodzy.pl (région kujawsko-pomorskie)
+1 NOTE https://geneteka.genealodzy.pl/index.php?op=gt&lang=fra&bdm=S&w=02kp&rid=S&search_lastname=Szablewski&search_name=Bernard&from_date=1893&to_date=1893
 0 TRLR
