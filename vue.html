@@ -84,6 +84,15 @@
           <circle class="fan-gen" cx="${f1(x0 + D / 2)}" cy="0" r="${D / 2}"/><text class="fan-gen-n" x="${f1(x0 + D / 2)}" y="5">${g}</text>
           ${txt ? `<rect x="${f1(x0 + D + gap)}" y="-12" width="${f1(w)}" height="24" rx="12"/><text x="${f1(x0 + D + gap + w / 2)}" y="5">${esc(txt)}</text>` : ""}</g>`;
       }
+      // text along an arc of radius r between two angles, centred; drawn the other way round in the
+      // lower half so it reads upright
+      let arcN = 0;
+      function arcText(r, a0, a1, low, open, inner) {
+        const pad = 8 / r, s0 = a0 + pad, s1 = a1 - pad, pid = "ap" + (arcN++);
+        const [x0, y0] = at(low ? s1 : s0, r), [x1, y1] = at(low ? s0 : s1, r), big = s1 - s0 > Math.PI ? 1 : 0;
+        return `<path class="arcp" id="${pid}" d="M${f1(x0)},${f1(y0)} A${r},${r} 0 ${big} ${low ? 0 : 1} ${f1(x1)},${f1(y1)}" fill="none"/>`
+          + `${open}<textPath href="#${pid}" startOffset="50%">${inner}</textPath></text>`;
+      }
       function ring(id, depth, a0, a1, flip) {
         const r0 = R0 + (depth - 1) * RING, r1 = r0 + RING - 4, pa0 = a0, pa1 = a1;
         // Isaac is the father of both brothers: when Jean-Christophe sits right next to Pierre Joseph,
@@ -103,12 +112,12 @@
           label = "";   // drawn afterwards, lined up along the main line's axis
           lineCells.push({ id, name, years, r0, rm, a0, a1, pa0 });
         } else if (arc > 150) {
-          // wide enough: text across the segment, kept upright
-          const flip = Math.sin(mid) > 0 ? 180 : 0, [tx, ty] = at(mid, rm), rot = deg + 90 + flip;
-          const fs = 17;
-          label = `<g transform="translate(${f1(tx)},${f1(ty)}) rotate(${f1(rot)})">
-            <text y="-2" class="fan-name" style="font-size:${fs}px">${nameSvg(id, Math.floor(arc / (fs * 0.6)))}</text>
-            <text y="${fs + 2}" class="fan-years" style="font-size:${f1(fs * 0.8)}px">${esc(years)}</text></g>`;
+          // wide enough: name and dates follow the arc of the ring, centred, kept upright
+          // (in the lower half "up" points to the centre, so the name goes on the inner side)
+          const low = Math.sin(mid) > 0, fs = 17;
+          const rN = low ? rm - 2 : rm + 4, rY = low ? rm + 17 : rm - 13;
+          label = arcText(rN, a0, a1, low, `<text class="fan-name" style="font-size:${fs}px">`, nameSvg(id, Math.floor(((a1 - a0) * rN - 16) / (fs * 0.6))))
+            + arcText(rY, a0, a1, low, `<text class="fan-years" style="font-size:${f1(fs * 0.8)}px">`, esc(years));
         } else {
           // narrow: text along the radius, turned so it never reads upside down
           // on the main line, leave the inner end of the cell to the generation badge

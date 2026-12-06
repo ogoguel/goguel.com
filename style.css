@@ -311,6 +311,7 @@ footer a:hover { color: var(--accent); }
 .ov-modes button.on { background: var(--accent); color: #fff; border-color: var(--accent); }
 .vase-band { fill: #f4efe6; }
 .fan-frame { fill: none; stroke: var(--accent); stroke-width: 7; stroke-linejoin: round; pointer-events: none; }
+#ov path.arcp { fill: none !important; stroke: none !important; }
 #ov .sc { font-variant: small-caps; letter-spacing: .02em; }
 .fan-badge, .fan-line-label { pointer-events: none; }
 .fan-line-label .fan-name, .fan-line-label .fan-years { text-anchor: inherit; }
