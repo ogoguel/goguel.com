@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Les Goguel · Deux branches</title>
-  <link rel="stylesheet" href="style.css?v=20261206b">
+  <link rel="stylesheet" href="style.css?v=20261206c">
 </head>
 <body data-title="titleBranchesPage">
   <header class="top">
@@ -25,8 +25,8 @@
 
   <footer><span data-t="footer">Généalogie de la famille Goguel</span></footer>
 
-  <script src="data/data.js?v=20261206b"></script>
-  <script src="site.js?v=20261206b"></script>
+  <script src="data/data.js?v=20261206c"></script>
+  <script src="site.js?v=20261206c"></script>
   <script>
     // Three columns on a vertical time axis: the main line (left), Louise Emma's line (right),
     // and below their marriage the shared line (middle).
@@ -89,12 +89,12 @@
     function node(ids, x, y, side, num, cls) {
       ids = [].concat(ids);
       const id = ids[0], anchor = side < 0 ? "end" : "start", tx = x + side * 26;
-      const name = ids.length > 1 ? ids.map(i => P[i].g.split(" ")[0]).join(" & ") + " Goguel" : fullName(id);
+      const name = ids.length > 1 ? esc(ids.map(i => P[i].g.split(" ")[0]).join(" & ")) + ' <tspan class="sc">Goguel</tspan>' : nameHtml(id, true);
       const years = ids.length > 1 ? (ids.every(i => P[i].v) ? T.living : ids.map(i => year(P[i].b)).join(", ")) : lifespan(id);
       return `<a href="arbre.html#${id}" class="pnode ${cls}">
         <circle cx="${x}" cy="${y}" r="15"/>
         <text x="${x}" y="${y + 5}" class="pnum">${num}</text>
-        <text x="${tx}" y="${y}" text-anchor="${anchor}" class="pname">${esc(name)}</text>
+        <text x="${tx}" y="${y}" text-anchor="${anchor}" class="pname">${name}</text>
         <text x="${tx}" y="${y + 16}" text-anchor="${anchor}" class="pyears">${esc(years)}</text>
       </a>`;
     }

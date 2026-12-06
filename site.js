@@ -139,6 +139,13 @@ function fullName(id) {
   const p = P[id];
   return p ? [p.g, p.s].filter(Boolean).join(" ") || "?" : "?";
 }
+// The same, as markup: the family name in small caps (span in HTML, tspan in SVG)
+function nameHtml(id, svg) {
+  const p = P[id];
+  if (!p) return "?";
+  const tag = svg ? "tspan" : "span", f = p.s ? `<${tag} class="sc">${esc(p.s)}</${tag}>` : "";
+  return [p.g ? esc(p.g) : "", f].filter(Boolean).join(" ") || "?";
+}
 
 function lifespan(id) {
   const p = P[id];
@@ -165,7 +172,7 @@ function spouseIn(fam, id) {
 function personLink(id, extra = "") {
   if (!id || !P[id]) return '<span class="muted">' + T.unknown + '</span>';
   const ls = lifespan(id);
-  return `<a href="arbre.html#${id}" class="plink sex-${P[id].x || "U"}">${esc(fullName(id))}</a>` +
+  return `<a href="arbre.html#${id}" class="plink sex-${P[id].x || "U"}">${nameHtml(id)}</a>` +
     (ls ? ` <span class="muted">(${ls})</span>` : "") + extra;
 }
 

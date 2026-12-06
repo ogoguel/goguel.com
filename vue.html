@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Les Goguel · Vue d'ensemble</title>
-  <link rel="stylesheet" href="style.css?v=20261206b">
+  <link rel="stylesheet" href="style.css?v=20261206c">
 </head>
 <body data-title="titleOverview" class="overview-page">
   <header class="top">
@@ -25,8 +25,8 @@
 
   <footer><span data-t="footer">Généalogie de la famille Goguel</span></footer>
 
-  <script src="data/data.js?v=20261206b"></script>
-  <script src="site.js?v=20261206b"></script>
+  <script src="data/data.js?v=20261206c"></script>
+  <script src="site.js?v=20261206c"></script>
   <script>
     // A circular fan of direct ancestors (no brothers and sisters): the person in the centre,
     // parents on the first ring, grandparents on the second, and so on. Each branch gets a
@@ -304,7 +304,7 @@
       if (!g) { info.hidden = true; return; }
       g.classList.add("on");
       const id = g.dataset.id, p = P[id];
-      info.innerHTML = `<b>${esc(fullName(id))}</b>
+      info.innerHTML = `<b>${nameHtml(id)}</b>
         ${p.b ? `<div>${T.fanBirth} : ${esc(eventText(p.b))}</div>` : ""}
         ${p.d ? `<div>${T.fanDeath} : ${esc(eventText(p.d))}</div>` : ""}
         <div class="ov-actions"><button type="button" id="mk">${T.fanCenter}</button><a href="arbre.html#${id}">${T.fanOpen}</a></div>`;

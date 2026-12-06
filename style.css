@@ -312,7 +312,7 @@ footer a:hover { color: var(--accent); }
 .vase-band { fill: #f4efe6; }
 .fan-frame { fill: none; stroke: var(--accent); stroke-width: 7; stroke-linejoin: round; pointer-events: none; }
 #ov path.arcp { fill: none !important; stroke: none !important; }
-#ov .sc { font-variant: small-caps; letter-spacing: .02em; }
+.sc { font-variant: small-caps; letter-spacing: .02em; }
 .fan-badge, .fan-line-label { pointer-events: none; }
 .fan-line-label .fan-name, .fan-line-label .fan-years { text-anchor: inherit; }
 .fan-badge rect { fill: var(--accent); stroke: #fffdf9; stroke-width: 2; }

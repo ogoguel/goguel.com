@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Les Goguel · 17 générations</title>
-  <link rel="stylesheet" href="style.css?v=20261206b">
+  <link rel="stylesheet" href="style.css?v=20261206c">
 </head>
 <body class="home" data-title="titleHome">
   <header class="top">
@@ -27,8 +27,8 @@
 
   <footer><span data-t="footer">Généalogie de la famille Goguel</span></footer>
 
-  <script src="data/data.js?v=20261206b"></script>
-  <script src="site.js?v=20261206b"></script>
+  <script src="data/data.js?v=20261206c"></script>
+  <script src="site.js?v=20261206c"></script>
   <script>
     // ---------- The 17 generations, drawn in one of several layouts ----------
     // Guiot (before the line), then generations 1 to 17. y = birth year.
@@ -57,7 +57,7 @@
           const BH = 48, total = ids.length * BH;
           const top = uy > 0.35 ? ly - 2 : uy < -0.35 ? ly - total + 6 : ly - total / 2 + 4;
           const ty = top + k * BH + 14;
-          return `<text x="${fx(lx)}" y="${fx(ty)}" text-anchor="${anchor}" class="label">${esc(fullName(pid))}</text>
+          return `<text x="${fx(lx)}" y="${fx(ty)}" text-anchor="${anchor}" class="label">${nameHtml(pid, true)}</text>
             ${badge(pid, lx, ty + 6, anchor)}`;
         }).join("")}
       </g>`;
@@ -217,7 +217,7 @@
       const what = i === 0 ? T.firstMention : T.generation(i);
       info.innerHTML = `<p class="gen-label">${T.century(c)} · ${what}</p>` + ids.map(id => {
         const p = P[id], note = (p.n || "").split("\n").find(Boolean);
-        return `<h2>${esc(fullName(id))}</h2>
+        return `<h2>${nameHtml(id)}</h2>
           <p class="years-big">${esc(lifespan(id))}</p>
           ${p.b || p.c ? `<p>${T.born(p.x === "F")} ${esc(eventText(p.b || p.c))}</p>` : ""}
           ${p.o ? `<p>${esc(p.o)}</p>` : ""}

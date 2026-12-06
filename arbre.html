@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Les Goguel · Arbre complet</title>
-  <link rel="stylesheet" href="style.css?v=20261206b">
+  <link rel="stylesheet" href="style.css?v=20261206c">
 </head>
 <body data-title="titleTree">
   <header class="top">
@@ -27,8 +27,8 @@
     <span data-t="footer">Généalogie de la famille Goguel</span>
   </footer>
 
-  <script src="data/data.js?v=20261206b"></script>
-  <script src="site.js?v=20261206b"></script>
+  <script src="data/data.js?v=20261206c"></script>
+  <script src="site.js?v=20261206c"></script>
   <script>
     const ids = Object.keys(P).sort((a, b) =>
       (P[a].s || "").localeCompare(P[b].s || "", "fr") || (P[a].g || "").localeCompare(P[b].g || "", "fr"));
@@ -46,7 +46,7 @@
       let html = "", last = null;
       for (const id of hits) {
         const s = P[id].s || T.noName;
-        if (s !== last) { html += `<li class="letter">${esc(s)}</li>`; last = s; }
+        if (s !== last) { html += `<li class="letter"><span class="sc">${esc(s)}</span></li>`; last = s; }
         html += `<li><a href="#${id}" data-id="${id}"><span>${esc(P[id].g || "?")}</span><span class="muted">${lifespan(id)}</span></a></li>`;
       }
       document.getElementById("list").innerHTML = html;
@@ -68,7 +68,7 @@
     function box(id, self = false) {
       if (id === null) return `<span class="box" style="visibility:hidden">&nbsp;<small>&nbsp;</small></span>`;
       if (!id || !P[id]) return `<span class="box empty">${T.unknown}<small>&nbsp;</small></span>`;
-      return `<a class="box sex-${P[id].x || "U"} ${self ? "self" : ""}" href="#${id}">${esc(fullName(id))}<small>${lifespan(id) || "&nbsp;"}</small></a>`;
+      return `<a class="box sex-${P[id].x || "U"} ${self ? "self" : ""}" href="#${id}">${nameHtml(id)}<small>${lifespan(id) || "&nbsp;"}</small></a>`;
     }
 
     function pedigree(id) {
@@ -99,7 +99,7 @@
 
       document.getElementById("main").innerHTML = `
         <div class="person-head">${photo(id)}<div>
-          <h1>${esc(fullName(id))}</h1>
+          <h1>${nameHtml(id)}</h1>
           <div class="sub">${lifespan(id)}${p.o ? " · " + esc(p.o) : ""}</div></div></div>
 
         <div class="card facts" style="margin-top:20px">

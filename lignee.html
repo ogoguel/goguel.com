@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Les Goguel · La lignée</title>
-  <link rel="stylesheet" href="style.css?v=20261206b">
+  <link rel="stylesheet" href="style.css?v=20261206c">
 </head>
 <body data-title="titleLinePage">
   <header class="top">
@@ -25,8 +25,8 @@
     <span data-t="footer">Généalogie de la famille Goguel</span>
   </footer>
 
-  <script src="data/data.js?v=20261206b"></script>
-  <script src="site.js?v=20261206b"></script>
+  <script src="data/data.js?v=20261206c"></script>
+  <script src="site.js?v=20261206c"></script>
   <script>
     function fact(label, ev) {
       const t = eventText(ev);
@@ -52,7 +52,7 @@
       const note = p.n ? [...new Set(p.n.split("\n").map(l => l.trim()).filter(Boolean))].slice(0, 3).join("\n") : "";
       return `<article class="card ${cls}" id="${id}">
         <div class="head">${photo(id)}<div>
-          <h3><a href="arbre.html#${id}">${esc(fullName(id))}</a></h3>
+          <h3><a href="arbre.html#${id}">${nameHtml(id)}</a></h3>
           <div class="years">${lifespan(id) || "&nbsp;"}</div></div></div>
         <div class="facts">
           ${fact(T.birth, p.b || p.c)}${fact(T.death, p.d || p.u)}
