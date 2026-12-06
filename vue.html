@@ -65,15 +65,18 @@
       const memo = new Map();
       weights(root, 0, memo);
       let html = "", maxDepth = 0;
-      const segs = {}, badges = [];
+      const segs = {}, badges = [], lineCells = [];
       const centre = DEFAULT.includes(root) ? DEFAULT : [root];   // the centre: Nicolas and Marion together by default
-      // a pill on the main line, at the inner edge of each cell: generation number and century
-      function badge(id, a, r, fixed) {
-        const g = LINE.findIndex(x => [].concat(x).includes(id)) + 1, y = born(id);
-        const txt = T.genCentury(g, y ? Math.floor((y - 1) / 100) + 1 : 0), [x, yy] = at(a, r);
-        const w = txt.replace(/<[^>]+>/g, "").length * 7.4 + 16;
+      // on the main line, at the inner edge of each cell: a round badge with the generation number,
+      // then a pill with the dates, read in that order
+      function badge(id, a, r, fixed, side, pos) {
+        const g = LINE.findIndex(x => [].concat(x).includes(id)) + 1, txt = id === root ? "" : lifespan(id) || "", [x, yy] = pos || at(a, r);
+        const w = txt.length * 7.2 + 18, D = 26, gap = 4, total = D + gap + w;
         const rot = fixed !== undefined ? fixed : a * 180 / Math.PI + 90 + (Math.sin(a) > 0 ? 180 : 0);
-        return `<g class="fan-badge" transform="translate(${f1(x)},${f1(yy)}) rotate(${f1(rot)})"><rect x="${f1(-w / 2)}" y="-12" width="${f1(w)}" height="24" rx="12"/><text y="5">${txt}</text></g>`;
+        const x0 = side ? (side > 0 ? 0 : -total) : -total / 2;   // left end of the pair
+        return `<g class="fan-badge" transform="translate(${f1(x)},${f1(yy)}) rotate(${f1(rot)})">
+          <circle class="fan-gen" cx="${f1(x0 + D / 2)}" cy="0" r="${D / 2}"/><text class="fan-gen-n" x="${f1(x0 + D / 2)}" y="5">${g}</text>
+          ${txt ? `<rect x="${f1(x0 + D + gap)}" y="-12" width="${f1(w)}" height="24" rx="12"/><text x="${f1(x0 + D + gap + w / 2)}" y="5">${esc(txt)}</text>` : ""}</g>`;
       }
       function ring(id, depth, a0, a1, flip) {
         const r0 = R0 + (depth - 1) * RING, r1 = r0 + RING - 4, pa0 = a0, pa1 = a1;
@@ -90,7 +93,10 @@
         const name = `${(p.g || "?").split(" ")[0]} ${p.s || ""}`.trim(), years = lifespan(id) || "";
         const deg = mid * 180 / Math.PI;
         let label;
-        if (arc > 150) {
+        if (arc > 150 && inLine.has(id)) {
+          label = "";   // drawn afterwards, lined up along the main line's axis
+          lineCells.push({ id, name, years, r0, rm, a0, a1, pa0 });
+        } else if (arc > 150) {
           // wide enough: text across the segment, kept upright
           const flip = Math.sin(mid) > 0 ? 180 : 0, [tx, ty] = at(mid, rm), rot = deg + 90 + flip;
           const fs = 17;
@@ -109,7 +115,7 @@
             ${two ? `<text y="${f1(fs * 0.95)}" class="fan-years" style="font-size:${f1(fs * 0.8)}px">${esc(years)}</text>` : ""}</g>`;
         }
         (segs[id] = segs[id] || []).push({ mid, r0, r1, a0, a1 });
-        if (inLine.has(id)) badges.push(badge(id, mid, r0 + 12));
+        if (inLine.has(id) && label) badges.push(badge(id, mid, r0 + 12));
         html += `<g class="fan-seg c${c}${inLine.has(id) ? " in-line" : ""}" data-id="${id}">
           <path d="${sector(a0, a1, r0, r1)}"/>${label}</g>`;
         const ps = depth < MAXGEN ? parents(id) : [];
@@ -129,16 +135,31 @@
         ps.forEach((q, k) => { const b = a + (a1 - a0) * (0.25 / ps.length + 0.75 * ws[k] / tot); ring(q, depth, a, b, flips ? flips[k] : false); a = b; });
       }
       order(root, parents(root), 1, -Math.PI / 2, 1.5 * Math.PI, false);   // father's side from the top, clockwise
-      // where the two lines meet: frame the brothers Jean-Christophe and Pierre Joseph, sons of Isaac
+      // where the two lines meet: a bold border around the brothers Jean-Christophe and Pierre Joseph, sons of Isaac
       const jc = segs[BRANCH[0]] && segs[BRANCH[0]][0], isaac = segs[BRANCH_SPLIT] && segs[BRANCH_SPLIT][0];
       const bro = isaac && Object.keys(segs).find(id => parents(id).includes(BRANCH_SPLIT));
       if (jc && bro) {
         const pj = segs[bro][0], b0 = Math.min(jc.a0, pj.a0), b1 = Math.max(jc.a1, pj.a1);
         const r0 = Math.min(jc.r0, pj.r0) - 3, r1 = Math.max(jc.r1, pj.r1) + 3;
         html += `<path d="${sector(b0, b1, r0, r1)}" class="fan-frame"/>`;
-        const ma = (b0 + b1) / 2, rr = Math.max(r1, isaac.r1) + 40, [lx, ly] = at(ma, rr);
-        const rot = ma * 180 / Math.PI + (Math.cos(ma) < 0 ? 180 : 0);
-        html += `<text transform="translate(${f1(lx)},${f1(ly)}) rotate(${f1(rot)})" class="fan-join-label" style="text-anchor:${Math.cos(ma) < 0 ? "end" : "start"}">${esc(T.joinLabel)}</text>`;
+      }
+      // the main line: names, dates and badges start at the same angle, on the straight border where
+      // the line runs (the angle its outermost cell starts at), so they read as three parallel lines
+      if (lineCells.length) {
+        const axis = lineCells.reduce((m, c) => c.r0 > m.r0 ? c : m).pa0;
+        lineCells.forEach(c => {
+          // [generation]  name
+          //               (dates)      the number is centred on the name + dates block
+          const th = axis >= c.a0 && axis < c.a1 ? axis : c.pa0, low = Math.sin(th + 0.05) > 0;
+          const rot = th * 180 / Math.PI + 90 + (low ? 180 : 0), sd = low ? -1 : 1;
+          const fs = 17, D = 26, gap = 6, room = (c.a1 - th) * c.rm - 24 - D - gap;
+          const [tx, ty] = at(th + 10 / c.rm, c.rm), g = LINE.findIndex(x => [].concat(x).includes(c.id)) + 1;
+          const w = c.years.length * 7.2 + 18, x1 = sd * (D + gap), cx = sd * D / 2, cy = 5;
+          html += `<g class="fan-line-label fan-badge" transform="translate(${f1(tx)},${f1(ty)}) rotate(${f1(rot)})">
+            <circle class="fan-gen" cx="${f1(cx)}" cy="${cy}" r="${D / 2}"/><text class="fan-gen-n" x="${f1(cx)}" y="${cy + 5}">${g}</text>
+            <text x="${f1(x1)}" y="-5" class="fan-name" style="font-size:${fs}px;text-anchor:${low ? "end" : "start"}">${esc(short(c.name, Math.floor(room / (fs * 0.6))))}</text>
+            ${c.years ? `<rect x="${f1(low ? x1 - w : x1)}" y="3" width="${f1(w)}" height="24" rx="12"/><text x="${f1(x1 + sd * w / 2)}" y="20">${esc(c.years)}</text>` : ""}</g>`;
+        });
       }
       if (inLine.has(root)) badges.push(badge(root, Math.PI / 2, (centre.length - 1) * 23 + 40, 0));
       html = `<g class="fan-root c${century(born(root))}"><circle r="${R0 - 6}"/>
