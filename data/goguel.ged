@@ -2851,9 +2851,9 @@
 2 DATE 26 Jan 2002
 3 TIME 00:00:00
 0 @I196@ INDI
-1 NAME Elisabeth /Da Costa/
+1 NAME Elisabète /Da Costa/
 2 SURN Da Costa
-2 GIVN Elisabeth
+2 GIVN Elisabète
 1 SEX F
 1 _UID 663854B25034A94DAFA12E4E0CA8B2C91963
 1 FAMS @F72@
@@ -15080,6 +15080,7 @@
 1 HUSB @I195@
 1 WIFE @I196@
 1 CHIL @I197@
+1 CHIL @I1060@
 1 MARR
 2 DATE 2000
 0 @F73@ FAM
@@ -17658,6 +17659,13 @@
 2 PAGE Mariages 1893, paroisse de Gębice, acte 12
 2 QUAY 2
 1 FAMS @F453@
+0 @I1060@ INDI
+1 NAME Alicia /Godart/
+2 SURN Godart
+2 GIVN Alicia
+1 SEX F
+1 FAMC @F72@
+1 NOTE Fille de Philippe Godart et d'Elisabète Da Costa, ajoutée d'après Olivier Goguel (connaissance familiale), le 6 décembre 2026.
 0 @F452@ FAM
 1 HUSB @I1056@
 1 WIFE @I1057@
