@@ -65,6 +65,7 @@
       const memo = new Map();
       weights(root, 0, memo);
       let html = "", maxDepth = 0;
+      const segs = {};
       function ring(id, depth, a0, a1) {
         const r0 = R0 + (depth - 1) * RING, r1 = r0 + RING - 4;
         maxDepth = Math.max(maxDepth, depth);
@@ -89,6 +90,7 @@
             <text y="${f1(two ? -fs * 0.15 : fs * 0.35)}" class="fan-name" style="font-size:${f1(fs)}px">${esc(short(name, chars))}</text>
             ${two ? `<text y="${f1(fs * 0.95)}" class="fan-years" style="font-size:${f1(fs * 0.8)}px">${esc(years)}</text>` : ""}</g>`;
         }
+        (segs[id] = segs[id] || []).push({ mid, r0, r1, a0, a1 });
         html += `<g class="fan-seg c${c}${inLine.has(id) ? " in-line" : ""}" data-id="${id}">
           <path d="${sector(a0, a1, r0, r1)}"/>${label}</g>`;
         const ps = depth < MAXGEN ? parents(id) : [];
@@ -101,6 +103,23 @@
         ps.forEach((q, k) => { const b = a + (a1 - a0) * (0.25 / ps.length + 0.75 * ws[k] / tot); ring(q, depth, a, b); a = b; });
       }
       split(parents(root), 1, -Math.PI / 2, 1.5 * Math.PI);   // father's side from the top, clockwise
+      // where two lines meet: Jean-Christophe (top of Louise Emma's line) is Isaac's son, per the
+      // family, and any ancestor reached through two branches is drawn twice: join them with a line
+      const joins = [];
+      if (segs[BRANCH[0]] && segs[BRANCH_SPLIT]) joins.push([segs[BRANCH[0]][0], segs[BRANCH_SPLIT][0], true]);
+      Object.values(segs).filter(v => v.length > 1).forEach(v => v.slice(1).forEach(o => joins.push([v[0], o, false])));
+      joins.forEach(([a, b, child]) => {
+        const [x0, y0] = at(a.mid, child ? a.r1 : (a.r0 + a.r1) / 2), [x1, y1] = at(b.mid, child ? b.r0 : (b.r0 + b.r1) / 2);
+        // bend the curve away from the centre so it does not cross the inner rings
+        const ma = Math.atan2(y0 + y1, x0 + x1), rr = Math.max(Math.hypot(x0, y0), Math.hypot(x1, y1)) + RING * 1.2;
+        const [cx, cy] = at(ma, rr);
+        html += `<path d="M${f1(x0)},${f1(y0)} Q${f1(cx)},${f1(cy)} ${f1(x1)},${f1(y1)}" class="fan-join"/>
+          <circle cx="${f1(x0)}" cy="${f1(y0)}" r="7" class="fan-join-dot"/><circle cx="${f1(x1)}" cy="${f1(y1)}" r="7" class="fan-join-dot"/>`;
+        if (child) {
+          const [lx, ly] = at(ma, rr - RING * 0.35);
+          html += `<text x="${f1(lx)}" y="${f1(ly)}" class="fan-join-label">${esc(T.joinLabel)}</text>`;
+        }
+      });
       // the centre: the person (Nicolas and Marion together by default)
       const centre = DEFAULT.includes(root) ? DEFAULT : [root];
       html = `<g class="fan-root c${century(born(root))}"><circle r="${R0 - 6}"/>
@@ -165,13 +184,13 @@
       fit();
     }
 
-    let mode = localStorage.getItem("fanMode") || "vase";
+    let mode = localStorage.getItem("ovMode") || "circle";
     function draw() {
       document.querySelectorAll(".ov-modes button").forEach(b => b.classList.toggle("on", b.dataset.mode === mode));
       mode === "circle" ? drawCircle() : drawVase();
     }
     document.querySelectorAll(".ov-modes button").forEach(b => b.onclick = () => {
-      mode = b.dataset.mode; localStorage.setItem("fanMode", mode); info.hidden = true; draw();
+      mode = b.dataset.mode; localStorage.setItem("ovMode", mode); info.hidden = true; draw();
     });
 
     // Pan and zoom
