@@ -65,9 +65,25 @@
       const memo = new Map();
       weights(root, 0, memo);
       let html = "", maxDepth = 0;
-      const segs = {};
+      const segs = {}, badges = [];
+      const centre = DEFAULT.includes(root) ? DEFAULT : [root];   // the centre: Nicolas and Marion together by default
+      // a pill on the main line, at the inner edge of each cell: generation number and century
+      function badge(id, a, r, fixed) {
+        const g = LINE.findIndex(x => [].concat(x).includes(id)) + 1, y = born(id);
+        const txt = T.genCentury(g, y ? Math.floor((y - 1) / 100) + 1 : 0), [x, yy] = at(a, r);
+        const w = txt.replace(/<[^>]+>/g, "").length * 7.4 + 16;
+        const rot = fixed !== undefined ? fixed : a * 180 / Math.PI + 90 + (Math.sin(a) > 0 ? 180 : 0);
+        return `<g class="fan-badge" transform="translate(${f1(x)},${f1(yy)}) rotate(${f1(rot)})"><rect x="${f1(-w / 2)}" y="-12" width="${f1(w)}" height="24" rx="12"/><text y="5">${txt}</text></g>`;
+      }
       function ring(id, depth, a0, a1, flip) {
-        const r0 = R0 + (depth - 1) * RING, r1 = r0 + RING - 4;
+        const r0 = R0 + (depth - 1) * RING, r1 = r0 + RING - 4, pa0 = a0, pa1 = a1;
+        // Isaac is the father of both brothers: when Jean-Christophe sits right next to Pierre Joseph,
+        // stretch Isaac's cell over him too (his own ancestors keep Pierre Joseph's share)
+        const jc = id === BRANCH_SPLIT && segs[BRANCH[0]] && segs[BRANCH[0]][0];
+        if (jc && Math.abs(jc.r1 + 4 - r0) < 1) {
+          if (Math.abs(jc.a1 - a0) < 1e-9) a0 = jc.a0;
+          else if (Math.abs(jc.a0 - a1) < 1e-9) a1 = jc.a1;
+        }
         maxDepth = Math.max(maxDepth, depth);
         const p = P[id], c = century(born(id)), mid = (a0 + a1) / 2, rm = (r0 + r1) / 2;
         const arc = (a1 - a0) * rm;   // length of the middle arc, in px
@@ -83,18 +99,21 @@
             <text y="${fs + 2}" class="fan-years" style="font-size:${f1(fs * 0.8)}px">${esc(years)}</text></g>`;
         } else {
           // narrow: text along the radius, turned so it never reads upside down
-          const left = Math.cos(mid) < 0, rot = left ? deg + 180 : deg, [tx, ty] = at(mid, rm);
+          // on the main line, leave the inner end of the cell to the generation badge
+          const pad = inLine.has(id) ? 28 : 0;
+          const left = Math.cos(mid) < 0, rot = left ? deg + 180 : deg, [tx, ty] = at(mid, rm + pad / 2);
           const fs = Math.max(2.5, Math.min(15, arc * 0.36)), two = arc > 30;
-          const chars = Math.floor((RING - 14) / (fs * 0.58));
+          const chars = Math.floor((RING - 14 - pad) / (fs * 0.58));
           label = `<g transform="translate(${f1(tx)},${f1(ty)}) rotate(${f1(rot)})">
             <text y="${f1(two ? -fs * 0.15 : fs * 0.35)}" class="fan-name" style="font-size:${f1(fs)}px">${esc(short(name, chars))}</text>
             ${two ? `<text y="${f1(fs * 0.95)}" class="fan-years" style="font-size:${f1(fs * 0.8)}px">${esc(years)}</text>` : ""}</g>`;
         }
         (segs[id] = segs[id] || []).push({ mid, r0, r1, a0, a1 });
+        if (inLine.has(id)) badges.push(badge(id, mid, r0 + 12));
         html += `<g class="fan-seg c${c}${inLine.has(id) ? " in-line" : ""}" data-id="${id}">
           <path d="${sector(a0, a1, r0, r1)}"/>${label}</g>`;
         const ps = depth < MAXGEN ? parents(id) : [];
-        if (ps.length) order(id, ps, depth + 1, a0, a1, flip);
+        if (ps.length) order(id, ps, depth + 1, pa0, pa1, flip);
       }
       // Louise Emma's line meets Jules's: put her side first and mirror it, so that her Goguel
       // line runs along the border with his and the two brothers, Jean-Christophe and Pierre
@@ -121,15 +140,14 @@
         const rot = ma * 180 / Math.PI + (Math.cos(ma) < 0 ? 180 : 0);
         html += `<text transform="translate(${f1(lx)},${f1(ly)}) rotate(${f1(rot)})" class="fan-join-label" style="text-anchor:${Math.cos(ma) < 0 ? "end" : "start"}">${esc(T.joinLabel)}</text>`;
       }
-      // the centre: the person (Nicolas and Marion together by default)
-      const centre = DEFAULT.includes(root) ? DEFAULT : [root];
+      if (inLine.has(root)) badges.push(badge(root, Math.PI / 2, (centre.length - 1) * 23 + 40, 0));
       html = `<g class="fan-root c${century(born(root))}"><circle r="${R0 - 6}"/>
         ${centre.map((id, k) => {
           const y = (k - (centre.length - 1) / 2) * 46;
           return `<a href="arbre.html#${id}"><text y="${y - 3}" class="fan-root-name">${esc(fullName(id))}</text>
             <text y="${y + 16}" class="fan-root-years">${esc(lifespan(id) || "")}</text></a>`;
         }).join("")}</g>` + html;
-      vp.innerHTML = html;
+      vp.innerHTML = html + badges.join("");
       outer = R0 + maxDepth * RING;
       fit();
     }

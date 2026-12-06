@@ -301,6 +301,9 @@ footer a:hover { color: var(--accent); }
 .ov-modes button:first-child { border-radius: 8px 0 0 8px; } .ov-modes button:last-child { border-radius: 0 8px 8px 0; border-left: 0; }
 .ov-modes button.on { background: var(--accent); color: #fff; border-color: var(--accent); }
 .vase-band { fill: #f4efe6; }
+.fan-badge { pointer-events: none; }
+.fan-badge rect { fill: var(--accent); stroke: #fffdf9; stroke-width: 2; }
+.fan-badge text { fill: #fffdf9; font: 600 13px var(--sans, system-ui); text-anchor: middle; }
 .fan-frame { fill: none; stroke: var(--accent); stroke-width: 6; stroke-linejoin: round; pointer-events: none; }
 .fan-join-label { font: italic 600 30px var(--serif); fill: var(--accent); text-anchor: middle; paint-order: stroke; stroke: #fffdf9; stroke-width: 5px; pointer-events: none; }
 .vase-gen { font: 600 15px var(--serif); fill: var(--ink); }
