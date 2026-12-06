@@ -888,7 +888,17 @@
 2 GIVN Michel
 1 SEX M
 1 BIRT
-2 DATE 22 Nov 1933
+2 DATE 21 Nov 1933
+2 PLAC , Geney, Doubs, ,
+2 SOUR @S26@
+3 PAGE Fichier des décès 2023, ligne 101864, acte 6
+3 QUAY 2
+1 DEAT
+2 DATE 20 Feb 2023
+2 PLAC , Gy, Haute-Saône, ,
+2 SOUR @S26@
+3 PAGE Fichier des décès 2023, ligne 101864, acte 6
+3 QUAY 2
 1 _UID B4D61217580B3347934F3D4C13BFACA8213B
 1 FAMS @F32@
 1 FAMC @F3@
@@ -915,6 +925,16 @@
 1 SEX M
 1 BIRT
 2 DATE 20 Oct 1935
+2 PLAC , Geney, Doubs, ,
+2 SOUR @S10@
+3 PAGE Fichier des décès 2025-m02, ligne 10670, acte 1
+3 QUAY 2
+1 DEAT
+2 DATE 29 Jan 2025
+2 PLAC , Allondans, Doubs, ,
+2 SOUR @S10@
+3 PAGE Fichier des décès 2025-m02, ligne 10670, acte 1
+3 QUAY 2
 1 _UID DD4CD8DCD0E4894D8A7EA61D8CE408590357
 1 FAMS @F34@
 1 FAMC @F3@
@@ -1041,7 +1061,17 @@
 2 GIVN Hubert
 1 SEX M
 1 BIRT
-2 DATE 1969
+2 DATE 22 Dec 1969
+2 PLAC , Montbéliard, Doubs, ,
+2 SOUR @S27@
+3 PAGE Fichier des décès 2018, ligne 382535, acte 3
+3 QUAY 2
+1 DEAT
+2 DATE 18 Jul 2018
+2 PLAC , Allondans, Doubs, ,
+2 SOUR @S27@
+3 PAGE Fichier des décès 2018, ligne 382535, acte 3
+3 QUAY 2
 1 _UID 404D1D7D0FEF244D8786DF4E841153853D98
 1 FAMC @F34@
 1 CHAN
@@ -1053,7 +1083,17 @@
 2 GIVN Françoise
 1 SEX F
 1 BIRT
-2 DATE 1934
+2 DATE 17 Sep 1934
+2 PLAC , Plancher-Bas, Haute-Saône, ,
+2 SOUR @S28@
+3 PAGE Fichier des décès 2020, ligne 97447, acte 8
+3 QUAY 2
+1 DEAT
+2 DATE 8 Feb 2020
+2 PLAC , Gy, Haute-Saône, ,
+2 SOUR @S28@
+3 PAGE Fichier des décès 2020, ligne 97447, acte 8
+3 QUAY 2
 1 _UID 27CB1B313A695A4AB21E3C0508A9E33C66A5
 1 FAMS @F32@
 1 CHAN
@@ -1559,6 +1599,12 @@
 1 BIRT
 2 DATE 22 Nov 1941
 2 PLAC , Allondans, Doubs
+1 DEAT
+2 DATE 13 Jan 2026
+2 PLAC , Trévenans, Territoire de Belfort, ,
+2 SOUR @S11@
+3 PAGE Fichier des décès 2026-m01, ligne 62494, acte 73
+3 QUAY 2
 1 _UID 96C31B15F6D1304A9D789235A7A1CA894196
 1 FAMS @F34@
 1 CHAN
@@ -1763,7 +1809,17 @@
 2 GIVN Albert
 1 SEX M
 1 BIRT
-2 DATE 1899
+2 DATE 14 Dec 1899
+2 PLAC , Allondans, Doubs, ,
+2 SOUR @S29@
+3 PAGE Fichier des décès 1993, ligne 451996, acte 9
+3 QUAY 2
+1 DEAT
+2 DATE 29 Oct 1993
+2 PLAC , Allondans, Doubs, ,
+2 SOUR @S29@
+3 PAGE Fichier des décès 1993, ligne 451996, acte 9
+3 QUAY 2
 1 _UID 2793E66CF96F2846B704D3DEAB735BF2B95D
 1 FAMC @F51@
 1 CHAN
@@ -2876,6 +2932,12 @@
 1 BIRT
 2 DATE 28 Apr 1920
 2 PLAC 17°, Paris, Paris
+1 DEAT
+2 DATE 2 Jun 2010
+2 PLAC , Boulogne-Billancourt, Hauts-de-Seine, ,
+2 SOUR @S12@
+3 PAGE Fichier des décès 2010, ligne 323258, acte 529
+3 QUAY 2
 1 _UID 107B66411B80FC488DE8C2F06468B611CB7B
 1 FAMC @F10@
 1 CHAN
@@ -3022,6 +3084,12 @@
 1 BIRT
 2 DATE 11 Feb 1910
 2 PLAC , Angoulême, Charente Maritime
+1 DEAT
+2 DATE 30 Oct 1978
+2 PLAC , Châtenay-Malabry, Hauts-de-Seine, ,
+2 SOUR @S13@
+3 PAGE Fichier des décès 1978, ligne 50106, acte 275
+3 QUAY 2
 1 _UID 10C4873E6113014F9C68142ED19E7C3BC999
 1 FAMC @F49@
 1 CHAN
@@ -5470,6 +5538,12 @@
 1 BIRT
 2 DATE 2 Jul 1939
 2 PLAC , Présentevillers, Doubs, ,
+1 DEAT
+2 DATE 28 Feb 2014
+2 PLAC , Montbéliard, Doubs, ,
+2 SOUR @S14@
+3 PAGE Fichier des décès 2014, ligne 112181, acte 184
+3 QUAY 2
 1 _UID 0D2AAAB2A50A6343966539D095689522A0B0
 1 FAMS @F177@
 1 FAMC @F178@
@@ -6526,6 +6600,12 @@
 1 BIRT
 2 DATE 4 May 1905
 2 PLAC , Présentevillers, Doubs, ,
+1 DEAT
+2 DATE 5 Mar 2002
+2 PLAC , Trémoins, Haute-Saône, ,
+2 SOUR @S15@
+3 PAGE Fichier des décès 2002, ligne 127964, acte 3
+3 QUAY 2
 1 _UID 9B5D86D6BE6385429572BD3988B8793E30CB
 1 FAMC @F258@
 1 OCCU Fromager
@@ -7343,7 +7423,17 @@
 2 GIVN Guy
 1 SEX M
 1 BIRT
-2 DATE 1946
+2 DATE 20 Apr 1946
+2 PLAC , Schœnenbourg, Bas-Rhin, ,
+2 SOUR @S30@
+3 PAGE Fichier des décès 2020, ligne 215452, acte 2
+3 QUAY 2
+1 DEAT
+2 DATE 20 Mar 2020
+2 PLAC , Brevilliers, Haute-Saône, ,
+2 SOUR @S30@
+3 PAGE Fichier des décès 2020, ligne 215452, acte 2
+3 QUAY 2
 1 _UID 97E5D26969069B4EAD3B4A78713D4708B6D0
 1 FAMS @F310@
 1 FAMC @F311@
@@ -8610,6 +8700,12 @@
 1 BIRT
 2 DATE 2 Jun 1931
 2 PLAC , Présentevillers, Doubs, ,
+1 DEAT
+2 DATE 9 Mar 2025
+2 PLAC , Trévenans, Territoire de Belfort, ,
+2 SOUR @S16@
+3 PAGE Fichier des décès 2025-m03, ligne 49493, acte 363
+3 QUAY 2
 1 _UID CAD465DF6286D24B9D3C89C4DEEFB629B986
 1 FAMS @F168@
 1 FAMC @F368@
@@ -8853,7 +8949,16 @@
 1 SEX F
 1 BIRT
 2 DATE 7 Feb 1954
-2 PLAC , Neuilly sur Seine, Haut de Seine
+2 PLAC , Asnières-sur-Seine, Hauts-de-Seine, ,
+2 SOUR @S31@
+3 PAGE Fichier des décès 2018, ligne 377195, acte 55
+3 QUAY 2
+1 DEAT
+2 DATE 14 Aug 2018
+2 PLAC , Cassis, Bouches-du-Rhône, ,
+2 SOUR @S31@
+3 PAGE Fichier des décès 2018, ligne 377195, acte 55
+3 QUAY 2
 1 _UID 7CB232501AE8E24093C828599E537E9CBB04
 1 FAMS @F308@
 1 CHAN
@@ -8936,7 +9041,17 @@
 2 GIVN Charles Jules Maurice
 1 SEX M
 1 BIRT
-2 DATE 1938
+2 DATE 23 Feb 1938
+2 PLAC , Mandeure, Doubs, ,
+2 SOUR @S17@
+3 PAGE Fichier des décès 2012, ligne 265264, acte 25
+3 QUAY 2
+1 DEAT
+2 DATE 30 May 2012
+2 PLAC , Mandeure, Doubs, ,
+2 SOUR @S17@
+3 PAGE Fichier des décès 2012, ligne 265264, acte 25
+3 QUAY 2
 1 _UID 44A1659DB722AD488686803956CB314D19E1
 1 FAMS @F290@
 1 CHAN
@@ -8950,6 +9065,12 @@
 1 BIRT
 2 DATE 14 Jun 1927
 2 PLAC , Bussurel, Haute-Saône, ,
+1 DEAT
+2 DATE 29 Aug 2012
+2 PLAC , Montbéliard, Doubs, ,
+2 SOUR @S18@
+3 PAGE Fichier des décès 2012, ligne 402112, acte 645
+3 QUAY 2
 1 _UID D601326F604BCC4DB17B516C9BAF609867EC
 1 FAMS @F234@
 1 FAMC @F165@
@@ -9094,6 +9215,12 @@
 1 BIRT
 2 DATE 12 Jul 1924
 2 PLAC , Belfort , Territoire de Belfort , ,
+1 DEAT
+2 DATE 24 Aug 2006
+2 PLAC , Danjoutin, Territoire de Belfort, ,
+2 SOUR @S19@
+3 PAGE Fichier des décès 2006, ligne 364297, acte 31
+3 QUAY 2
 1 _UID F52E78EFCFE8624BA06D3DACD36DC0E9CD99
 1 FAMS @F242@
 1 FAMC @F149@
@@ -9287,6 +9414,12 @@
 1 BIRT
 2 DATE 11 Jul 1952
 2 PLAC , Belfort , Territoire de Belfort , ,
+1 DEAT
+2 DATE 22 Aug 2017
+2 PLAC , Toulon, Var, ,
+2 SOUR @S20@
+3 PAGE Fichier des décès 2017, ligne 403968, acte 1762
+3 QUAY 2
 1 _UID A7EDC678FF98484B81244323BDABD8D31AEB
 1 FAMS @F243@
 1 FAMC @F242@
@@ -9695,6 +9828,12 @@
 1 BIRT
 2 DATE 9 Nov 1942
 2 PLAC , Semondans, Doubs, ,
+1 DEAT
+2 DATE 17 Mar 2023
+2 PLAC , Montbéliard, Doubs, ,
+2 SOUR @S21@
+3 PAGE Fichier des décès 2023, ligne 129814, acte 104
+3 QUAY 2
 1 _UID 6B49D3436B75EB4089EC6F5FFFBF78DD2B98
 1 FAMS @F319@
 1 CHAN
@@ -10011,6 +10150,12 @@
 1 BIRT
 2 DATE 15 Apr 1922
 2 PLAC , Présentevillers, Doubs, ,
+1 DEAT
+2 DATE 13 Dec 2011
+2 PLAC , Montbéliard, Doubs, ,
+2 SOUR @S22@
+3 PAGE Fichier des décès 2011, ligne 510571, acte 983
+3 QUAY 2
 1 _UID F0A9D76D1EBCF84AB471FE49B66B82757DA2
 1 FAMS @F168@
 1 FAMC @F356@
@@ -10250,8 +10395,17 @@
 2 GIVN Simone
 1 SEX F
 1 BIRT
-2 DATE 8 Jun 1929
+2 DATE 8 May 1929
 2 PLAC , Frédéric Fontaine, Haute-Saône, ,
+2 SOUR @S32@
+3 PAGE Fichier des décès 2025-m02, ligne 10919, acte 9
+3 QUAY 2
+1 DEAT
+2 DATE 20 Feb 2025
+2 PLAC , Désandans, Doubs, ,
+2 SOUR @S32@
+3 PAGE Fichier des décès 2025-m02, ligne 10919, acte 9
+3 QUAY 2
 1 _UID 1E761E59F42C19408147C96402CEEE043B76
 1 FAMS @F234@
 1 CHAN
@@ -10710,6 +10864,12 @@
 1 BIRT
 2 DATE 19 May 1949
 2 PLAC , Héricourt, Haute-Saône, ,
+1 DEAT
+2 DATE 21 Sep 2026
+2 PLAC , Trévenans, Territoire de Belfort, ,
+2 SOUR @S23@
+3 PAGE Fichier des décès 2026-m09, ligne 45788, acte 1058
+3 QUAY 2
 1 _UID F1C092E9D40B194AA6AFC5E0931CFC2B3ED8
 1 FAMS @F319@
 1 FAMC @F423@
@@ -11926,7 +12086,17 @@
 2 GIVN Henri
 1 SEX M
 1 BIRT
-2 DATE 11 Nov 1918
+2 DATE 10 Nov 1918
+2 PLAC , Saint-Maurice-Colombier, Doubs, ,
+2 SOUR @S33@
+3 PAGE Fichier des décès 1995, ligne 188225, acte 100
+3 QUAY 2
+1 DEAT
+2 DATE 14 Feb 1995
+2 PLAC , Montbéliard, Doubs, ,
+2 SOUR @S33@
+3 PAGE Fichier des décès 1995, ligne 188225, acte 100
+3 QUAY 2
 1 _UID 1045922DC40C6841AC1178A6B7C7CFB66BC7
 1 FAMS @F437@
 1 FAMC @F288@
@@ -11979,6 +12149,16 @@
 1 SEX M
 1 BIRT
 2 DATE 9 Sep 1925
+2 PLAC , Héricourt, Haute-Saône, ,
+2 SOUR @S24@
+3 PAGE Fichier des décès 2005, ligne 299135, acte 492
+3 QUAY 2
+1 DEAT
+2 DATE 30 Jun 2005
+2 PLAC , Montbéliard, Doubs, ,
+2 SOUR @S24@
+3 PAGE Fichier des décès 2005, ligne 299135, acte 492
+3 QUAY 2
 1 _UID 5CE08DDF7BE21A4BBDCF366DF45E89C63AC2
 1 FAMS @F360@
 1 FAMC @F165@
@@ -12240,7 +12420,17 @@
 2 GIVN Georgette
 1 SEX F
 1 BIRT
-2 DATE 1915
+2 DATE 13 Feb 1915
+2 PLAC , Brevilliers, Haute-Saône, ,
+2 SOUR @S34@
+3 PAGE Fichier des décès 2011, ligne 10299, acte 4
+3 QUAY 2
+1 DEAT
+2 DATE 1 Jan 2011
+2 PLAC , Montbéliard, Doubs, ,
+2 SOUR @S34@
+3 PAGE Fichier des décès 2011, ligne 10299, acte 4
+3 QUAY 2
 1 _UID 43189D235D30064BB6E87F5463CC5CA59A33
 1 FAMS @F311@
 1 FAMC @F304@
@@ -12888,6 +13078,12 @@
 1 BIRT
 2 DATE 3 May 1920
 2 PLAC , Delle , Territoire de Belfort , ,
+1 DEAT
+2 DATE 15 May 2020
+2 PLAC , Belfort, Territoire de Belfort, ,
+2 SOUR @S25@
+3 PAGE Fichier des décès 2020, ligne 288698, acte 195
+3 QUAY 2
 1 _UID 8A4759F14E9008478DCA83CAE1D302B25430
 1 FAMS @F242@
 1 FAMC @F404@
@@ -17498,4 +17694,154 @@
 1 AUTH Polskie Towarzystwo Genealogiczne
 1 PUBL Index Geneteka, geneteka.genealodzy.pl (région kujawsko-pomorskie)
 1 NOTE https://geneteka.genealodzy.pl/index.php?op=gt&lang=fra&bdm=S&w=02kp&rid=S&search_lastname=Szablewski&search_name=Bernard&from_date=1893&to_date=1893
+0 @S10@ SOUR
+1 TITL INSEE, fichier des personnes décédées — Claude Paul Charles Goguel
+1 AUTH INSEE
+1 PUBL Institut national de la statistique et des études économiques, via matchID (deces.matchid.io)
+1 NOTE Fichier 2025-m02, ligne 10670. https://deces.matchid.io/id/txrEi_-noyAS
+1 REFN txrEi_-noyAS
+0 @S11@ SOUR
+1 TITL INSEE, fichier des personnes décédées — Francoise Leonie Georgette Nardin
+1 AUTH INSEE
+1 PUBL Institut national de la statistique et des études économiques, via matchID (deces.matchid.io)
+1 NOTE Fichier 2026-m01, ligne 62494. https://deces.matchid.io/id/JsUtpXroveHm
+1 REFN JsUtpXroveHm
+0 @S12@ SOUR
+1 TITL INSEE, fichier des personnes décédées — Henriette Grosdemange
+1 AUTH INSEE
+1 PUBL Institut national de la statistique et des études économiques, via matchID (deces.matchid.io)
+1 NOTE Fichier 2010, ligne 323258. https://deces.matchid.io/id/tLzkYgeetQua
+1 REFN tLzkYgeetQua
+0 @S13@ SOUR
+1 TITL INSEE, fichier des personnes décédées — Andre Paul Roger Bertaud
+1 AUTH INSEE
+1 PUBL Institut national de la statistique et des études économiques, via matchID (deces.matchid.io)
+1 NOTE Fichier 1978, ligne 50106. https://deces.matchid.io/id/vcGKg5vbObQc
+1 REFN vcGKg5vbObQc
+0 @S14@ SOUR
+1 TITL INSEE, fichier des personnes décédées — Arlette Marcelle Beucler
+1 AUTH INSEE
+1 PUBL Institut national de la statistique et des études économiques, via matchID (deces.matchid.io)
+1 NOTE Fichier 2014, ligne 112181. https://deces.matchid.io/id/ZpjFN6PO0rEX
+1 REFN ZpjFN6PO0rEX
+0 @S15@ SOUR
+1 TITL INSEE, fichier des personnes décédées — Marcel Alfred Mettey
+1 AUTH INSEE
+1 PUBL Institut national de la statistique et des études économiques, via matchID (deces.matchid.io)
+1 NOTE Fichier 2002, ligne 127964. https://deces.matchid.io/id/BFoO-H2OZKYM
+1 REFN BFoO-H2OZKYM
+0 @S16@ SOUR
+1 TITL INSEE, fichier des personnes décédées — Juliette Louise Beucler
+1 AUTH INSEE
+1 PUBL Institut national de la statistique et des études économiques, via matchID (deces.matchid.io)
+1 NOTE Fichier 2025-m03, ligne 49493. https://deces.matchid.io/id/aKXuckMow92W
+1 REFN aKXuckMow92W
+0 @S17@ SOUR
+1 TITL INSEE, fichier des personnes décédées — Charles Jules Maurice Chognard
+1 AUTH INSEE
+1 PUBL Institut national de la statistique et des études économiques, via matchID (deces.matchid.io)
+1 NOTE Fichier 2012, ligne 265264. https://deces.matchid.io/id/UArvGjqEr2q6
+1 REFN UArvGjqEr2q6
+0 @S18@ SOUR
+1 TITL INSEE, fichier des personnes décédées — Andre Henri Emile Contejean
+1 AUTH INSEE
+1 PUBL Institut national de la statistique et des études économiques, via matchID (deces.matchid.io)
+1 NOTE Fichier 2012, ligne 402112. https://deces.matchid.io/id/RpB-upHOGdHz
+1 REFN RpB-upHOGdHz
+0 @S19@ SOUR
+1 TITL INSEE, fichier des personnes décédées — Georges Henri Armand Doucelance
+1 AUTH INSEE
+1 PUBL Institut national de la statistique et des études économiques, via matchID (deces.matchid.io)
+1 NOTE Fichier 2006, ligne 364297. https://deces.matchid.io/id/4VrkfJgjANqi
+1 REFN 4VrkfJgjANqi
+0 @S20@ SOUR
+1 TITL INSEE, fichier des personnes décédées — Jean Denis Luc Marc Doucelance
+1 AUTH INSEE
+1 PUBL Institut national de la statistique et des études économiques, via matchID (deces.matchid.io)
+1 NOTE Fichier 2017, ligne 403968. https://deces.matchid.io/id/oc8wj-XH8CYY
+1 REFN oc8wj-XH8CYY
+0 @S21@ SOUR
+1 TITL INSEE, fichier des personnes décédées — Jean Pierre Ernest Fluckiger
+1 AUTH INSEE
+1 PUBL Institut national de la statistique et des études économiques, via matchID (deces.matchid.io)
+1 NOTE Fichier 2023, ligne 129814. https://deces.matchid.io/id/OXpyis2c0Lmz
+1 REFN OXpyis2c0Lmz
+0 @S22@ SOUR
+1 TITL INSEE, fichier des personnes décédées — Maurice Paul Emile Grosclaude
+1 AUTH INSEE
+1 PUBL Institut national de la statistique et des études économiques, via matchID (deces.matchid.io)
+1 NOTE Fichier 2011, ligne 510571. https://deces.matchid.io/id/1NUUdwZkKXeO
+1 REFN 1NUUdwZkKXeO
+0 @S23@ SOUR
+1 TITL INSEE, fichier des personnes décédées — Elisabeth Louise Nardin
+1 AUTH INSEE
+1 PUBL Institut national de la statistique et des études économiques, via matchID (deces.matchid.io)
+1 NOTE Fichier 2026-m09, ligne 45788. https://deces.matchid.io/id/7I6G6_GQtO9T
+1 REFN 7I6G6_GQtO9T
+0 @S24@ SOUR
+1 TITL INSEE, fichier des personnes décédées — Maurice Charles Georges Contejean
+1 AUTH INSEE
+1 PUBL Institut national de la statistique et des études économiques, via matchID (deces.matchid.io)
+1 NOTE Fichier 2005, ligne 299135. https://deces.matchid.io/id/rDDSFA_UvTBY
+1 REFN rDDSFA_UvTBY
+0 @S25@ SOUR
+1 TITL INSEE, fichier des personnes décédées — Denise Colette Gigon
+1 AUTH INSEE
+1 PUBL Institut national de la statistique et des études économiques, via matchID (deces.matchid.io)
+1 NOTE Fichier 2020, ligne 288698. https://deces.matchid.io/id/GzLRBTrIZrDK
+1 REFN GzLRBTrIZrDK
+0 @S26@ SOUR
+1 TITL INSEE, fichier des personnes décédées — Michel Henri Jules Goguel
+1 AUTH INSEE
+1 PUBL Institut national de la statistique et des études économiques, via matchID (deces.matchid.io)
+1 NOTE Fichier 2023, ligne 101864. https://deces.matchid.io/id/71c2y6yh9IY0
+1 REFN 71c2y6yh9IY0
+0 @S27@ SOUR
+1 TITL INSEE, fichier des personnes décédées — Hubert Emmanuel Goguel
+1 AUTH INSEE
+1 PUBL Institut national de la statistique et des études économiques, via matchID (deces.matchid.io)
+1 NOTE Fichier 2018, ligne 382535. https://deces.matchid.io/id/gb3l_-6uFnmY
+1 REFN gb3l_-6uFnmY
+0 @S28@ SOUR
+1 TITL INSEE, fichier des personnes décédées — Francoise Marie Therese Hozotte
+1 AUTH INSEE
+1 PUBL Institut national de la statistique et des études économiques, via matchID (deces.matchid.io)
+1 NOTE Fichier 2020, ligne 97447. https://deces.matchid.io/id/43ZCYRMfiTdJ
+1 REFN 43ZCYRMfiTdJ
+0 @S29@ SOUR
+1 TITL INSEE, fichier des personnes décédées — Albert Paul Frederic Laude
+1 AUTH INSEE
+1 PUBL Institut national de la statistique et des études économiques, via matchID (deces.matchid.io)
+1 NOTE Fichier 1993, ligne 451996. https://deces.matchid.io/id/vT-PbGn6x2hS
+1 REFN vT-PbGn6x2hS
+0 @S30@ SOUR
+1 TITL INSEE, fichier des personnes décédées — Guy Louis Just Ducotey
+1 AUTH INSEE
+1 PUBL Institut national de la statistique et des études économiques, via matchID (deces.matchid.io)
+1 NOTE Fichier 2020, ligne 215452. https://deces.matchid.io/id/si4OB7WhrF0b
+1 REFN si4OB7WhrF0b
+0 @S31@ SOUR
+1 TITL INSEE, fichier des personnes décédées — Anne Therese Marie-Francoise Cadoret
+1 AUTH INSEE
+1 PUBL Institut national de la statistique et des études économiques, via matchID (deces.matchid.io)
+1 NOTE Fichier 2018, ligne 377195. https://deces.matchid.io/id/5l-AyXlieTQ_
+1 REFN 5l-AyXlieTQ_
+0 @S32@ SOUR
+1 TITL INSEE, fichier des personnes décédées — Simonne Mauricette Juif-Nardin
+1 AUTH INSEE
+1 PUBL Institut national de la statistique et des études économiques, via matchID (deces.matchid.io)
+1 NOTE Fichier 2025-m02, ligne 10919. https://deces.matchid.io/id/PwvX3gJB8Mtf
+1 REFN PwvX3gJB8Mtf
+0 @S33@ SOUR
+1 TITL INSEE, fichier des personnes décédées — Henri Marcel Charles
+1 AUTH INSEE
+1 PUBL Institut national de la statistique et des études économiques, via matchID (deces.matchid.io)
+1 NOTE Fichier 1995, ligne 188225. https://deces.matchid.io/id/H_LzjSmog5et
+1 REFN H_LzjSmog5et
+0 @S34@ SOUR
+1 TITL INSEE, fichier des personnes décédées — Georgette Victoire Doucelance
+1 AUTH INSEE
+1 PUBL Institut national de la statistique et des études économiques, via matchID (deces.matchid.io)
+1 NOTE Fichier 2011, ligne 10299. https://deces.matchid.io/id/z035hqMx4iCL
+1 REFN z035hqMx4iCL
 0 TRLR
