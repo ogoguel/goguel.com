@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Les Goguel · Deux branches</title>
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=20261206">
 </head>
 <body data-title="titleBranchesPage">
   <header class="top">
@@ -19,10 +19,14 @@
 
   <div class="branches-wrap"><svg id="branches" role="img"></svg></div>
 
+  <div class="lightbox" id="lightbox" hidden>
+    <figure><img src="img/tombe%20famille%20j%20goguel.jpg" alt="" data-t-alt="graveAlt"><figcaption data-t="graveCaption"></figcaption></figure>
+  </div>
+
   <footer><span data-t="footer">Généalogie de la famille Goguel</span></footer>
 
-  <script src="data/data.js"></script>
-  <script src="site.js"></script>
+  <script src="data/data.js?v=20261206"></script>
+  <script src="site.js?v=20261206"></script>
   <script>
     // Three columns on a vertical time axis: the main line (left), Louise Emma's line (right),
     // and below their marriage the shared line (middle).
@@ -68,6 +72,15 @@
       <g class="wedding"><circle cx="${XM - 6}" cy="${yM}" r="9"/><circle cx="${XM + 6}" cy="${yM}" r="9"/></g>
       <text x="${XM - 26}" y="${yM + 5}" text-anchor="end" class="wedding-label">${esc(T.marriedIn(marriageYear))}</text>`;
 
+    // Between the two lines, where they run side by side: the grave of Jules and Louise Emma,
+    // whose marriage joins them. Click to see it large.
+    const GW = 200, GH = Math.round(GW * 1039 / 1000), gx = XM - GW / 2;
+    const gy = (yy(by[0]) + Math.min(yJ, yL)) / 2 - GH / 2 - 14;
+    html += `<a href="#" class="grave" id="grave"><title>${esc(T.graveAlt)}</title>
+      <rect x="${gx - 5}" y="${gy - 5}" width="${GW + 10}" height="${GH + 10}" rx="8"/>
+      <image href="img/tombe%20famille%20j%20goguel.jpg" x="${gx}" y="${gy}" width="${GW}" height="${GH}" preserveAspectRatio="xMidYMid slice"/>
+      <text x="${XM}" y="${gy + GH + 28}" class="grave-label">${esc(T.graveAlt)}</text></a>`;
+
     // Column headers
     html += `<text x="${XL}" y="${TOP - 34}" class="col-head main">${T.mainLine}</text>
       <text x="${XR + 120}" y="${yJC - 40}" class="col-head branch">${T.louiseLine}</text>`;
@@ -93,6 +106,11 @@
     svg.setAttribute("viewBox", `0 0 ${W} ${yy(Y1) + 10}`);
     svg.setAttribute("aria-label", T.branchesTitle);
     svg.innerHTML = html;
+
+    const lb = document.getElementById("lightbox");
+    document.getElementById("grave").addEventListener("click", e => { e.preventDefault(); lb.hidden = false; });
+    lb.addEventListener("click", () => lb.hidden = true);
+    document.addEventListener("keydown", e => { if (e.key === "Escape") lb.hidden = true; });
   </script>
 </body>
 </html>

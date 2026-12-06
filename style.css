@@ -173,6 +173,15 @@ footer { margin-top: 64px; padding: 20px 28px; border-top: 1px solid var(--line)
 
 /* ---------- Two branches page ---------- */
 .branches-wrap { max-width: 960px; margin: 0 auto; padding: 0 16px; overflow-x: auto; }
+.grave { cursor: zoom-in; }
+.grave rect { fill: #fffdf9; stroke: var(--line); stroke-width: 1; filter: drop-shadow(0 6px 14px rgba(0,0,0,.15)); }
+.grave:hover rect { stroke: var(--accent); stroke-width: 2; }
+.grave-label { font: italic 15px var(--serif); fill: var(--muted); text-anchor: middle; }
+.lightbox { position: fixed; inset: 0; z-index: 50; background: rgba(20,16,12,.88); display: flex; align-items: center; justify-content: center; padding: 24px; cursor: zoom-out; }
+.lightbox[hidden] { display: none; }
+.lightbox figure { margin: 0; max-width: min(900px, 100%); text-align: center; }
+.lightbox img { max-width: 100%; max-height: calc(100vh - 150px); border-radius: 8px; box-shadow: 0 20px 50px rgba(0,0,0,.4); }
+.lightbox figcaption { color: #eee6da; font-size: 15px; line-height: 1.5; margin-top: 14px; }
 #branches { width: 100%; min-width: 680px; display: block; border-radius: 14px; }
 #branches .cband.odd { fill: #f5ead8; }
 #branches .cband.even { fill: #ecdcc3; }
