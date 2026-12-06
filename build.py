@@ -11,6 +11,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 GED = os.path.join(HERE, "data", "goguel.ged")
 PICS = os.path.join(HERE, "..", "www-goguel", "pic")  # where the original pictures live (read only)
 IMG = os.path.join(HERE, "img")
+# Photos of people are not published (family wish). Small files are the portrait thumbnails;
+# these larger files are also photos of people.
+PEOPLE_PHOTOS = {"Lonchot et Philomènejepg.jpg"}
 LIVING_YEARS = 100   # no death recorded and born less than this many years ago: treated as living
 
 
@@ -119,7 +122,7 @@ def hide_living(people, fams):
 
 def main():
     recs = parse(GED)
-    people, fams, wanted = {}, {}, set()
+    people, fams, wanted, removed = {}, {}, set(), set()
     for xref, n in recs.items():
         if n["tag"] == "INDI":
             name = first(n, "NAME")
@@ -141,11 +144,13 @@ def main():
             for o in (k for k in n["kids"] if k["tag"] == "OBJE"):
                 f = os.path.basename(first(o, "FILE").replace("\\", "/"))
                 src = next((os.path.join(d, f) for d in (PICS, IMG) if f and os.path.exists(os.path.join(d, f))), None)
-                if src:
+                # small files are the 64x80 portrait thumbnails, large ones are scanned documents and places;
+                # only those are kept: no photos of people on the site
+                if src and (os.path.getsize(src) < 30000 or f in PEOPLE_PHOTOS):
+                    removed.add(f)
+                elif src:
                     wanted.add(f)
-                    # small files are the 64x80 portrait thumbnails, large ones are scanned documents
-                    kind = "p" if os.path.getsize(src) < 30000 else "d"
-                    pics.append({"f": f, "k": kind, "t": first(o, "TITL"), "n": clean_note(first(o, "NOTE"))})
+                    pics.append({"f": f, "k": "d", "t": first(o, "TITL"), "n": clean_note(first(o, "NOTE"))})
             if pics:
                 p["i"] = pics
             p["fc"] = [strip_id(v) for v in all_vals(n, "FAMC")]
@@ -175,6 +180,9 @@ def main():
         dst = os.path.join(IMG, f)
         if not os.path.exists(dst) and os.path.exists(os.path.join(PICS, f)):
             shutil.copy2(os.path.join(PICS, f), dst)
+    for f in os.listdir(IMG):   # drop pictures that are no longer published
+        if f not in wanted and f in removed:
+            os.remove(os.path.join(IMG, f))
     print(f"{len(people)} people, {len(fams)} families, {len(wanted)} pictures")
 
 
