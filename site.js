@@ -41,7 +41,7 @@ const TEXT = {
     at: "à", about: "vers", beforeD: "avant", after: "après", between: (a, b) => `entre ${a} et ${b}`, fromTo: (a, b) => `de ${a} à ${b}`,
     months: ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."],
     titleHome: "Les Goguel · 17 générations", layouts: { rings: "Cernes", spiral: "Spirale", frieze: "Frise", clock: "Cadran", tree: "Arbre" }, titleLinePage: "Les Goguel · La lignée", titleTree: "Les Goguel · Arbre complet",
-    navOverview: "Vue d'ensemble", titleOverview: "Les Goguel · Vue d'ensemble", overviewSearch: "Chercher une personne…", zoomIn: "Zoomer", zoomOut: "Dézoomer", zoomFit: "Tout voir", overviewHint: "Faites glisser pour vous déplacer, molette ou pincement pour zoomer, cliquez sur une personne pour ouvrir sa fiche.", notFound: "Personne introuvable", people: n => `${n} personnes`,
+    navOverview: "Vue d'ensemble", titleOverview: "Les Goguel · Vue d'ensemble", overviewSearch: "Chercher une personne…", zoomIn: "Zoomer", zoomOut: "Dézoomer", zoomFit: "Tout voir", overviewHint: "Faites glisser pour vous déplacer, molette ou pincement pour zoomer. Cliquez sur une personne pour la placer au centre.", fanAsc: "Ascendance", fanDesc: "Descendance", fanCenter: "Placer au centre", fanOpen: "Voir la fiche", fanBirth: "Naissance", fanDeath: "Décès", notFound: "Personne introuvable", people: n => `${n} personnes`,
   },
   en: {
     navHome: "Home", navLine: "The line", navTree: "Full tree", footer: "Goguel family genealogy", updated: "Last updated", legacy: "Legacy site", contact: "Contact",
@@ -64,7 +64,7 @@ const TEXT = {
     at: "in", about: "about", beforeD: "before", after: "after", between: (a, b) => `between ${a} and ${b}`, fromTo: (a, b) => `from ${a} to ${b}`,
     months: ["Jan.", "Feb.", "Mar.", "Apr.", "May", "June", "July", "Aug.", "Sept.", "Oct.", "Nov.", "Dec."],
     titleHome: "The Goguels · 17 generations", layouts: { rings: "Rings", spiral: "Spiral", frieze: "Timeline", clock: "Clock", tree: "Tree" }, titleLinePage: "The Goguels · The line", titleTree: "The Goguels · Full tree",
-    navOverview: "Overview", titleOverview: "The Goguels · Overview", overviewSearch: "Find a person…", zoomIn: "Zoom in", zoomOut: "Zoom out", zoomFit: "Show all", overviewHint: "Drag to move, use the wheel or pinch to zoom, click a person to open their page.", notFound: "No one found", people: n => `${n} people`,
+    navOverview: "Overview", titleOverview: "The Goguels · Overview", overviewSearch: "Find a person…", zoomIn: "Zoom in", zoomOut: "Zoom out", zoomFit: "Show all", overviewHint: "Drag to move, use the wheel or pinch to zoom. Click a person to put them in the centre.", fanAsc: "Ancestors", fanDesc: "Descendants", fanCenter: "Put in the centre", fanOpen: "Open their page", fanBirth: "Born", fanDeath: "Died", notFound: "No one found", people: n => `${n} people`,
   },
 };
 const T = TEXT[LANG];

@@ -18,7 +18,8 @@
       <form id="find"><input id="q" type="search" data-t-placeholder="overviewSearch" autocomplete="off" list="names"><datalist id="names"></datalist></form>
       <button id="zin" type="button">+</button><button id="zout" type="button">−</button><button id="zfit" type="button">⤢</button>
     </div>
-    <p class="ov-hint"><span data-t="overviewHint"></span> <span id="count"></span></p>
+    <div class="ov-info" id="info" hidden></div>
+    <p class="ov-hint"><span data-t="overviewHint"></span></p>
   </div>
 
   <footer><span data-t="footer">Généalogie de la famille Goguel</span></footer>
@@ -26,185 +27,102 @@
   <script src="data/data.js"></script>
   <script src="site.js"></script>
   <script>
-    // The whole GED as one chart, read from left to right: one column per generation,
-    // couples one above the other, children in the next column. Layout is computed here, in the browser.
-    const NW = 160, NH = 40, GAP = 6, BLOCKGAP = 18, COL = 250;   // node size, gaps along a column, column width
-    const ids = Object.keys(P);
-    const parentsOfFam = f => [F[f].h, F[f].w].filter(x => x && P[x]);
-
-    // 1. Generation of each person: children one row below their parents, spouses on the same row
-    const gen = Object.fromEntries(ids.map(i => [i, 0]));
-    function settle() {
-      for (let pass = 0, moved = true; moved && pass < 300; pass++) {
-        moved = false;
-        for (const f in F) {
-          const ps = parentsOfFam(f);
-          const g = Math.max(0, ...ps.map(p => gen[p]));
-          ps.forEach(p => { if (gen[p] < g) { gen[p] = g; moved = true; } });
-          (F[f].c || []).forEach(c => { if (P[c] && gen[c] < g + 1) { gen[c] = g + 1; moved = true; } });
-        }
-      }
-    }
-    settle();
-    // People with no known parents are pulled down next to their own family
-    for (let k = 0; k < 4; k++) {
-      ids.filter(i => !(P[i].fc || []).length).forEach(i => {
-        const kids = (P[i].fs || []).flatMap(f => F[f].c || []).filter(c => P[c]);
-        if (kids.length) gen[i] = Math.max(gen[i], Math.min(...kids.map(c => gen[c])) - 1);
-      });
-      settle();
-    }
-
-    // 2. Blocks: people of one row joined by marriage, kept side by side
-    const rows = {};
-    const blockOf = {};
-    ids.forEach(i => (rows[gen[i]] = rows[gen[i]] || []).push(i));
-    const blocks = [];
-    for (const g in rows) {
-      const seen = new Set();
-      rows[g].forEach(start => {
-        if (seen.has(start)) return;
-        const members = [], stack = [start];
-        while (stack.length) {   // walk the marriages, so spouses end up next to each other
-          const p = stack.pop();
-          if (seen.has(p)) continue;
-          seen.add(p); members.push(p);
-          (P[p].fs || []).forEach(f => parentsOfFam(f).forEach(s => { if (!seen.has(s) && gen[s] === gen[p]) stack.push(s); }));
-        }
-        // a man with two wives sits between them
-        if (members.length === 3) { const hub = members.find(m => (P[m].fs || []).length > 1); if (hub) members.splice(members.indexOf(hub), 1), members.splice(1, 0, hub); }
-        const b = { g: +g, members, key: 0, x: 0 };
-        members.forEach(m => blockOf[m] = b);
-        blocks.push(b);
-      });
-    }
-    const gens = [...new Set(blocks.map(b => b.g))].sort((a, b) => a - b);
-    const byRow = Object.fromEntries(gens.map(g => [g, blocks.filter(b => b.g === g)]));
-
-    // Connected groups stay together in the first ordering
-    const comp = {};
-    let nComp = 0;
-    ids.forEach(start => {
-      if (comp[start] != null) return;
-      const stack = [start];
-      while (stack.length) {
-        const p = stack.pop();
-        if (comp[p] != null) continue;
-        comp[p] = nComp;
-        [...(P[p].fs || []), ...(P[p].fc || [])].forEach(f => [...parentsOfFam(f), ...(F[f].c || [])].forEach(q => P[q] && comp[q] == null && stack.push(q)));
-      }
-      nComp++;
-    });
-    const compSize = {};
-    ids.forEach(i => compSize[comp[i]] = (compSize[comp[i]] || 0) + 1);
-
-    // 3. Positions: place each row, then let blocks move towards their parents and children
-    const px = {};
-    // Blocks want to sit at their key; overlapping ones are merged into clusters centred on
-    // the mean of what their members want, so rows do not drift to one side.
-    const widthOf = b => b.members.length * NH + (b.members.length - 1) * GAP;
-    function place(row, useKey) {
-      row.sort((a, b) => a.key - b.key || (born(a.members[0]) || 0) - (born(b.members[0]) || 0));
-      if (!useKey) { let x = 0; row.forEach(b => { b.x = x; x += widthOf(b) + BLOCKGAP; }); }
-      else {
-        const cl = [];
-        row.forEach(b => {
-          let c = { blocks: [b], w: widthOf(b), sum: b.key - widthOf(b) / 2, n: 1 };
-          c.s = c.sum / c.n;
-          while (cl.length) {
-            const prev = cl[cl.length - 1];
-            if (prev.s + prev.w + BLOCKGAP <= c.s) break;
-            cl.pop();   // merge: every block keeps its offset inside the cluster
-            const off = prev.w + BLOCKGAP;
-            c = { blocks: [...prev.blocks, ...c.blocks], w: off + c.w, sum: prev.sum + c.sum - off * c.n, n: prev.n + c.n };
-            c.s = c.sum / c.n;
-          }
-          cl.push(c);
-        });
-        cl.forEach(c => { let x = c.s; c.blocks.forEach(b => { b.x = x; x += widthOf(b) + BLOCKGAP; }); });
-      }
-      row.forEach(b => b.members.forEach((m, k) => px[m] = b.x + k * (NH + GAP) + NH / 2));
-    }
-    gens.forEach(g => {
-      byRow[g].forEach(b => b.key = -compSize[comp[b.members[0]]] * 1e6 + comp[b.members[0]] * 1e3 + Math.min(...b.members.map(m => +m.slice(1))) / 1e3);
-      place(byRow[g], false);
-    });
-    const avg = a => a.reduce((s, v) => s + v, 0) / a.length;
-    const parentX = m => (P[m].fc || []).flatMap(f => parentsOfFam(f)).filter(q => px[q] != null).map(q => px[q]);
-    const childX = m => (P[m].fs || []).flatMap(f => F[f].c || []).filter(q => px[q] != null).map(q => px[q]);
-    for (let it = 0; it < 12; it++) {
-      const down = it % 2 === 0, order = down ? gens : [...gens].reverse();
-      order.forEach(g => {
-        byRow[g].forEach(b => {
-          const xs = b.members.flatMap(down ? parentX : childX);
-          const center = avg(b.members.map(m => px[m]));
-          b.key = xs.length ? avg(xs) : center;
-        });
-        place(byRow[g], true);
-      });
-    }
-
-    // 4. Draw. A person sits at (column of its generation, position px along the column).
+    // A circular fan of direct ancestors (no brothers and sisters): the person in the centre,
+    // parents on the first ring, grandparents on the second, and so on. Each branch gets a
+    // share of the circle that grows with the number of ancestors known behind it, so the
+    // long Goguel line stays readable instead of shrinking by half at every ring.
+    const R0 = 110, RING = 120, MAXGEN = 20;
+    const DEFAULT = [].concat(LINE[LINE.length - 1]);   // Nicolas & Marion share their ancestors
     const inLine = new Set(LINE.flat());
-    const X = g => (g - gens[0]) * COL;
-    let html = "";
-    const minY = Math.min(...Object.values(px)) - NH, maxY = Math.max(...Object.values(px)) + NH;
-    // a faint band for every other column (columns are generations, not periods:
-    // two branches can sit in the same column centuries apart)
-    gens.forEach((g, k) => {
-      if (k % 2) html += `<rect x="${X(g) - 45}" y="${minY - 120}" width="${COL}" height="${maxY - minY + 240}" class="ov-band"/>`;
-    });
-    // families: spouses joined by a bracket, children reached through a vertical bar
-    for (const f in F) {
-      const ps = parentsOfFam(f), kids = (F[f].c || []).filter(c => P[c]);
-      const couple = ps.length === 2 && gen[ps[0]] === gen[ps[1]];
-      const bx = Math.max(...ps.map(p => X(gen[p]))) + NW + 10;
-      if (couple) html += `<path d="M${bx - 10},${px[ps[0]]} H${bx} V${px[ps[1]]} H${bx - 10}" class="ov-marriage"/>`;
-      if (!ps.length || !kids.length) continue;
-      const fy = avg(ps.map(p => px[p])), fx = ps.length === 2 && couple ? bx : bx - 10;
-      const bar = Math.min(...kids.map(c => X(gen[c]))) - 36;
-      const ys = kids.map(c => px[c]);
-      const line = ps.some(p => inLine.has(p)) && kids.some(c => inLine.has(c)) ? " on-line" : "";
-      html += `<path d="M${fx},${fy} H${bar} M${bar},${Math.min(fy, ...ys)} V${Math.max(fy, ...ys)} ${kids.map(c => `M${bar},${px[c]} H${X(gen[c])}`).join(" ")}" class="ov-kids${line}"/>`;
-    }
-    // people
-    const short = (s, n) => s.length > n ? s.slice(0, n - 1) + "…" : s;
-    ids.forEach(i => {
-      const x = X(gen[i]), y = px[i] - NH / 2, p = P[i];
-      const first = (p.g || "").split(" ")[0] || "?";
-      html += `<a href="arbre.html#${i}" class="ov-node sex-${p.x || "U"}${inLine.has(i) ? " in-line" : ""}" id="n-${i}">
-        <rect x="${x}" y="${y}" width="${NW}" height="${NH}" rx="6"/>
-        <text x="${x + 9}" y="${y + 17}" class="ov-name">${esc(short(`${first} ${p.s || ""}`.trim(), 20))}</text>
-        <text x="${x + 9}" y="${y + 33}" class="ov-years">${esc(lifespan(i) || "")}</text></a>`;
-    });
-    const vp = document.getElementById("vp");
-    vp.innerHTML = html;
-    document.getElementById("count").textContent = "· " + T.people(ids.length);
+    const svg = document.getElementById("ov"), vp = document.getElementById("vp");
+    const info = document.getElementById("info");
+    let root = DEFAULT[0], view = { k: 1, x: 0, y: 0 }, outer = R0;
 
-    // 5. Pan and zoom (mouse, wheel, touch)
-    const svg = document.getElementById("ov");
-    const box = { x: -80, y: minY - 100, w: X(gens[gens.length - 1]) + NW + 160, h: maxY - minY + 160 };
-    let view = { k: 1, x: 0, y: 0 };
-    function apply() {
-      vp.setAttribute("transform", `translate(${view.x},${view.y}) scale(${view.k})`);
-      svg.classList.toggle("far", view.k < 0.32);
+    const parents = id => {
+      const { father, mother } = parentsOf(id);
+      return [father, mother].filter(p => p && P[p]);
+    };
+    // weight = how many known ancestors stand behind this person, the person included:
+    // a long single line weighs as much as a bushy short branch of the same size
+    function weights(id, depth, memo) {
+      const ps = depth < MAXGEN ? parents(id) : [];
+      const w = 1 + ps.reduce((s, p) => s + weights(p, depth + 1, memo), 0);
+      memo.set(id + "@" + depth, w);
+      return w;
     }
+    const century = y => y ? Math.min(21, Math.max(15, Math.floor((y - 1) / 100) + 1)) : 0;
+    const at = (a, r) => [r * Math.cos(a), r * Math.sin(a)];
+    const f1 = n => n.toFixed(1);
+    function sector(a0, a1, r0, r1) {
+      const big = a1 - a0 > Math.PI ? 1 : 0;
+      const [x0, y0] = at(a0, r1), [x1, y1] = at(a1, r1), [x2, y2] = at(a1, r0), [x3, y3] = at(a0, r0);
+      return `M${f1(x0)},${f1(y0)} A${r1},${r1} 0 ${big} 1 ${f1(x1)},${f1(y1)} L${f1(x2)},${f1(y2)} A${r0},${r0} 0 ${big} 0 ${f1(x3)},${f1(y3)} Z`;
+    }
+    const short = (s, n) => s.length > n ? s.slice(0, Math.max(1, n - 1)) + "…" : s;
+
+    function draw() {
+      const memo = new Map();
+      weights(root, 0, memo);
+      let html = "", maxDepth = 0;
+      function ring(id, depth, a0, a1) {
+        const r0 = R0 + (depth - 1) * RING, r1 = r0 + RING - 4;
+        maxDepth = Math.max(maxDepth, depth);
+        const p = P[id], c = century(born(id)), mid = (a0 + a1) / 2, rm = (r0 + r1) / 2;
+        const arc = (a1 - a0) * rm;   // length of the middle arc, in px
+        const name = `${(p.g || "?").split(" ")[0]} ${p.s || ""}`.trim(), years = lifespan(id) || "";
+        const deg = mid * 180 / Math.PI;
+        let label;
+        if (arc > 150) {
+          // wide enough: text across the segment, kept upright
+          const flip = Math.sin(mid) > 0 ? 180 : 0, [tx, ty] = at(mid, rm), rot = deg + 90 + flip;
+          const fs = 17;
+          label = `<g transform="translate(${f1(tx)},${f1(ty)}) rotate(${f1(rot)})">
+            <text y="-2" class="fan-name" style="font-size:${fs}px">${esc(short(name, Math.floor(arc / (fs * 0.6))))}</text>
+            <text y="${fs + 2}" class="fan-years" style="font-size:${f1(fs * 0.8)}px">${esc(years)}</text></g>`;
+        } else {
+          // narrow: text along the radius, turned so it never reads upside down
+          const left = Math.cos(mid) < 0, rot = left ? deg + 180 : deg, [tx, ty] = at(mid, rm);
+          const fs = Math.max(2.5, Math.min(15, arc * 0.36)), two = arc > 30;
+          const chars = Math.floor((RING - 14) / (fs * 0.58));
+          label = `<g transform="translate(${f1(tx)},${f1(ty)}) rotate(${f1(rot)})">
+            <text y="${f1(two ? -fs * 0.15 : fs * 0.35)}" class="fan-name" style="font-size:${f1(fs)}px">${esc(short(name, chars))}</text>
+            ${two ? `<text y="${f1(fs * 0.95)}" class="fan-years" style="font-size:${f1(fs * 0.8)}px">${esc(years)}</text>` : ""}</g>`;
+        }
+        html += `<g class="fan-seg c${c}${inLine.has(id) ? " in-line" : ""}" data-id="${id}">
+          <path d="${sector(a0, a1, r0, r1)}"/>${label}</g>`;
+        const ps = depth < MAXGEN ? parents(id) : [];
+        if (ps.length) split(ps, depth + 1, a0, a1);
+      }
+      // share the angle between the parents: mostly by weight, a quarter equally so short branches stay visible
+      function split(ps, depth, a0, a1) {
+        const ws = ps.map(q => memo.get(q + "@" + depth) || 1), tot = ws.reduce((s, v) => s + v, 0);
+        let a = a0;
+        ps.forEach((q, k) => { const b = a + (a1 - a0) * (0.25 / ps.length + 0.75 * ws[k] / tot); ring(q, depth, a, b); a = b; });
+      }
+      split(parents(root), 1, -Math.PI / 2, 1.5 * Math.PI);   // father's side from the top, clockwise
+      // the centre: the person (Nicolas and Marion together by default)
+      const centre = DEFAULT.includes(root) ? DEFAULT : [root];
+      html = `<g class="fan-root c${century(born(root))}"><circle r="${R0 - 6}"/>
+        ${centre.map((id, k) => {
+          const y = (k - (centre.length - 1) / 2) * 46;
+          return `<a href="arbre.html#${id}"><text y="${y - 3}" class="fan-root-name">${esc(fullName(id))}</text>
+            <text y="${y + 16}" class="fan-root-years">${esc(lifespan(id) || "")}</text></a>`;
+        }).join("")}</g>` + html;
+      vp.innerHTML = html;
+      outer = R0 + maxDepth * RING;
+      fit();
+    }
+
+    // Pan and zoom
+    function apply() { vp.setAttribute("transform", `translate(${view.x},${view.y}) scale(${view.k})`); }
     function fit() {
-      const r = svg.getBoundingClientRect();
-      view.k = Math.min(r.width / box.w, r.height / box.h);
-      view.x = (r.width - box.w * view.k) / 2 - box.x * view.k;
-      view.y = (r.height - box.h * view.k) / 2 - box.y * view.k;
-      apply();
+      const r = svg.getBoundingClientRect(), b = vp.getBBox(), m = 30;
+      view.k = Math.min((r.width - 2 * m) / b.width, (r.height - 2 * m) / b.height);
+      view.x = r.width / 2 - (b.x + b.width / 2) * view.k; view.y = r.height / 2 - (b.y + b.height / 2) * view.k; apply();
     }
     function zoomAt(f, cx, cy) {
-      const k = Math.min(3, Math.max(0.02, view.k * f));
+      const k = Math.min(12, Math.max(0.05, view.k * f));
       view.x = cx - (cx - view.x) * k / view.k; view.y = cy - (cy - view.y) * k / view.k; view.k = k; apply();
-    }
-    function center(i, k = 1.1) {
-      const r = svg.getBoundingClientRect();
-      view.k = k; view.x = r.width / 2 - (X(gen[i]) + NW / 2) * k; view.y = r.height / 2 - px[i] * k; apply();
-      document.querySelectorAll(".ov-node.found").forEach(n => n.classList.remove("found"));
-      document.getElementById("n-" + i).classList.add("found");
     }
     svg.addEventListener("wheel", e => {
       e.preventDefault();
@@ -212,7 +130,7 @@
       zoomAt(Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.0015)), e.clientX - r.left, e.clientY - r.top);
     }, { passive: false });
     const pts = new Map();
-    let moved = 0, pinch = null;
+    let moved = 0;
     svg.addEventListener("pointerdown", e => { pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); moved = 0; });
     svg.addEventListener("pointermove", e => {
       const prev = pts.get(e.pointerId);
@@ -223,41 +141,63 @@
         if (moved > 4) svg.setPointerCapture(e.pointerId);
         apply();
       } else if (pts.size === 2) {
-        const [a, b] = [...pts.values()];
-        const d0 = Math.hypot(a.x - b.x, a.y - b.y);
+        const [a, b] = [...pts.values()], d0 = Math.hypot(a.x - b.x, a.y - b.y);
         pts.set(e.pointerId, now);
-        const [c, d] = [...pts.values()];
-        const d1 = Math.hypot(c.x - d.x, c.y - d.y), r = svg.getBoundingClientRect();
+        const [c, d] = [...pts.values()], d1 = Math.hypot(c.x - d.x, c.y - d.y), r = svg.getBoundingClientRect();
         if (d0) zoomAt(d1 / d0, (c.x + d.x) / 2 - r.left, (c.y + d.y) / 2 - r.top);
         moved = 99;
       }
       pts.set(e.pointerId, now);
     });
     ["pointerup", "pointercancel", "pointerleave"].forEach(t => svg.addEventListener(t, e => pts.delete(e.pointerId)));
-    svg.addEventListener("click", e => { if (moved > 4) e.preventDefault(); }, true);
     const mid = () => { const r = svg.getBoundingClientRect(); return [r.width / 2, r.height / 2]; };
     document.getElementById("zin").onclick = () => zoomAt(1.4, ...mid());
     document.getElementById("zout").onclick = () => zoomAt(1 / 1.4, ...mid());
     document.getElementById("zfit").onclick = fit;
     ["zin", "zout", "zfit"].forEach((b, k) => document.getElementById(b).title = [T.zoomIn, T.zoomOut, T.zoomFit][k]);
 
-    // 6. Find a person
+    // Clicking a person shows a card; from there, put them in the centre or open their page
+    function setRoot(id) {
+      root = id; info.hidden = true;
+      history.replaceState(null, "", DEFAULT.includes(id) ? location.pathname : "#" + id);
+      draw();
+    }
+    svg.addEventListener("click", e => {
+      if (moved > 4) return;
+      const g = e.target.closest(".fan-seg");
+      document.querySelectorAll(".fan-seg.on").forEach(n => n.classList.remove("on"));
+      if (!g) { info.hidden = true; return; }
+      g.classList.add("on");
+      const id = g.dataset.id, p = P[id];
+      info.innerHTML = `<b>${esc(fullName(id))}</b>
+        ${p.b ? `<div>${T.fanBirth} : ${esc(eventText(p.b))}</div>` : ""}
+        ${p.d ? `<div>${T.fanDeath} : ${esc(eventText(p.d))}</div>` : ""}
+        <div class="ov-actions"><button type="button" id="mk">${T.fanCenter}</button><a href="arbre.html#${id}">${T.fanOpen}</a></div>`;
+      info.hidden = false;
+      document.getElementById("mk").onclick = () => setRoot(id);
+    });
+
+    // Find a person and put them in the centre
+    const ids = Object.keys(P);
     const norm = s => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
     const label = i => `${fullName(i)}${lifespan(i) ? ` (${lifespan(i)})` : ""}`;
     document.getElementById("names").innerHTML = ids.map(i => `<option value="${esc(label(i))}">`).join("");
+    const q = document.getElementById("q");
     document.getElementById("find").onsubmit = e => {
       e.preventDefault();
-      const q = norm(document.getElementById("q").value.trim());
-      if (!q) return;
-      const hit = ids.find(i => norm(label(i)) === q) || ids.find(i => norm(label(i)).includes(q));
-      if (hit) { history.replaceState(null, "", "#" + hit); center(hit); }
-      else document.getElementById("q").setCustomValidity(T.notFound), document.getElementById("q").reportValidity(), setTimeout(() => document.getElementById("q").setCustomValidity(""), 1500);
+      const s = norm(q.value.trim());
+      if (!s) return;
+      const hit = ids.find(i => norm(label(i)) === s) || ids.find(i => norm(label(i)).includes(s));
+      if (hit) setRoot(hit);
+      else { q.setCustomValidity(T.notFound); q.reportValidity(); setTimeout(() => q.setCustomValidity(""), 1500); }
     };
-    document.getElementById("q").addEventListener("change", () => document.getElementById("find").requestSubmit());
+    q.addEventListener("change", () => document.getElementById("find").requestSubmit());
 
     svg.setAttribute("aria-label", T.titleOverview);
     const start = location.hash.slice(1);
-    requestAnimationFrame(() => P[start] ? center(start) : fit());
+    if (P[start]) root = start;
+    requestAnimationFrame(draw);
+    addEventListener("resize", fit);
   </script>
 </body>
 </html>
