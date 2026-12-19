@@ -13,7 +13,32 @@ const BRANCH_JOIN = "I3";
 // Isaac (generation 7) is Jean-Christophe's father, per the family. The GED does not record this link yet.
 const BRANCH_SPLIT = "I41";
 
-const PRELUDE = "I95"; // Guiot Goguel, first written mention (1413), shown before the line
+const PRELUDE = "I95";
+
+// Allondans, the family's village. The GED holds three line members twice; the copies carry the
+// Allondans places (and I369 is recorded as Isaac's son). Each copy is read as the member it duplicates.
+const VILLAGE = /allondans/i;
+const DUP = { I369: "I39", I357: "I35", I944: "I21" };
+const atVillage = ev => !!(ev && ev[1] && VILLAGE.test(ev[1]));
+const copiesOf = id => [id, ...Object.keys(DUP).filter(k => DUP[k] === id)];
+function inVillage(id) {
+  const ids = copiesOf(id);
+  return { b: ids.some(i => atVillage(P[i].b) || atVillage(P[i].c)), d: ids.some(i => atVillage(P[i].d) || atVillage(P[i].u)) };
+}
+// First event with a place among the keys, over the person and their copies
+function evOf(id, keys) {
+  for (const i of copiesOf(id)) for (const k of keys) if (P[i][k] && P[i][k][1]) return P[i][k];
+  for (const i of copiesOf(id)) for (const k of keys) if (P[i][k]) return P[i][k];
+  return null;
+}
+// Middle of the years in a date ("BET 1490 AND 1492" -> 1491), over the person and their copies
+function evYear(id, keys) {
+  for (const i of copiesOf(id)) for (const k of keys) {
+    const nums = ((P[i][k] && P[i][k][0]) || "").match(/\d{4}/g);
+    if (nums) return nums.reduce((a, b) => a + +b, 0) / nums.length;
+  }
+  return null;
+} // Guiot Goguel, first written mention (1413), shown before the line
 
 // ---------- Language (French / English) ----------
 const LANG = localStorage.getItem("lang") || (navigator.language.startsWith("fr") ? "fr" : "en");
@@ -41,6 +66,15 @@ const TEXT = {
     at: "à", about: "vers", beforeD: "avant", after: "après", between: (a, b) => `entre ${a} et ${b}`, fromTo: (a, b) => `de ${a} à ${b}`,
     months: ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."],
     titleHome: "Les Goguel · 17 générations", layouts: { rings: "Cernes", spiral: "Spirale", frieze: "Frise", clock: "Cadran", tree: "Arbre" }, titleLinePage: "Les Goguel · La lignée", titleTree: "Les Goguel · Arbre complet",
+    navAllondans: "Allondans",
+    titleAllondans: "Les Goguel · Allondans", allondansTitle: "Allondans, le village des Goguel",
+    allondansIntro: "Toutes les personnes de l'arbre qui ont laissé une trace à Allondans&nbsp;: nées ou baptisées, mariées, mortes ou inhumées au village, ou qui en furent maires.",
+    statPeople: "Allondanais", statBirths: "naissances ou baptêmes", statDeaths: "décès ou inhumations", statMarriages: "mariages", statSurnames: "noms de famille", statGens: "générations de la lignée", statSpan: "de la première à la dernière trace",
+    centuriesTitle: "Siècle par siècle", centuriesIntro: "Chaque étiquette est une personne, à sa place dans le siècle de sa première trace au village. ° naissance, ⚭ mariage, † décès à Allondans.",
+    mayor: "maire", undatedHead: "Sans date", others: "autres familles", marriedAt: "Mariage",
+    roadsTitle: "Tous les chemins mènent à Allondans", roadsIntro: "Les deux lignées Goguel, siècle par siècle, avec la carte de France à l’échelle entre elles. Chaque personne née ou morte à Allondans y est reliée par un fil. Survolez une personne pour suivre le sien.",
+    roadsSource: "Lieux&nbsp;: geo.api.gouv.fr · Contours&nbsp;: Etalab, contours administratifs 2024",
+    lgHere: "né ou mort à Allondans", lgAway: "sans trace à Allondans",
     navOverview: "Vue d'ensemble", titleOverview: "Les Goguel · Vue d'ensemble", overviewSearch: "Chercher une personne…", zoomIn: "Zoomer", zoomOut: "Dézoomer", zoomFit: "Tout voir", overviewHint: "Faites glisser pour vous déplacer, molette ou pincement pour zoomer. Cliquez sur une personne pour la placer au centre.", fanVase: "Vase", fanCircle: "Cercle", genLabel: n => `génération ${n}`, genCentury: (n, c) => `G${n}` + (c ? ` · ${roman(c)}<tspan dy="-5" font-size="9">e</tspan><tspan dy="5"> s.</tspan>` : ""), fanAsc: "Ascendance", fanDesc: "Descendance", fanCenter: "Placer au centre", fanOpen: "Voir la fiche", fanBirth: "Naissance", fanDeath: "Décès", notFound: "Personne introuvable", people: n => `${n} personnes`,
   },
   en: {
@@ -64,6 +98,15 @@ const TEXT = {
     at: "in", about: "about", beforeD: "before", after: "after", between: (a, b) => `between ${a} and ${b}`, fromTo: (a, b) => `from ${a} to ${b}`,
     months: ["Jan.", "Feb.", "Mar.", "Apr.", "May", "June", "July", "Aug.", "Sept.", "Oct.", "Nov.", "Dec."],
     titleHome: "The Goguels · 17 generations", layouts: { rings: "Rings", spiral: "Spiral", frieze: "Timeline", clock: "Clock", tree: "Tree" }, titleLinePage: "The Goguels · The line", titleTree: "The Goguels · Full tree",
+    navAllondans: "Allondans",
+    titleAllondans: "The Goguels · Allondans", allondansTitle: "Allondans, the Goguel village",
+    allondansIntro: "Everyone in the tree who left a trace in Allondans: born or baptized, married, dead or buried in the village, or its mayor.",
+    statPeople: "people from Allondans", statBirths: "births or baptisms", statDeaths: "deaths or burials", statMarriages: "marriages", statSurnames: "family names", statGens: "generations of the line", statSpan: "from the first trace to the last",
+    centuriesTitle: "Century by century", centuriesIntro: "Each tag is a person, in the century of their first trace in the village. ° birth, ⚭ marriage, † death in Allondans.",
+    mayor: "mayor", undatedHead: "Undated", others: "other families", marriedAt: "Married",
+    roadsTitle: "All roads lead to Allondans", roadsIntro: "The two Goguel lines, century by century, with a true-scale map of France between them. Everyone born or dead in Allondans is tied to the village by a thread. Hover over a person to follow theirs.",
+    roadsSource: "Places: geo.api.gouv.fr · Outlines: Etalab, contours administratifs 2024",
+    lgHere: "born or died in Allondans", lgAway: "no trace in Allondans",
     navOverview: "Overview", titleOverview: "The Goguels · Overview", overviewSearch: "Find a person…", zoomIn: "Zoom in", zoomOut: "Zoom out", zoomFit: "Show all", overviewHint: "Drag to move, use the wheel or pinch to zoom. Click a person to put them in the centre.", fanVase: "Vase", fanCircle: "Circle", genLabel: n => `generation ${n}`, genCentury: (n, c) => `G${n}` + (c ? ` · ${ordinal(c)} c.` : ""), fanAsc: "Ancestors", fanDesc: "Descendants", fanCenter: "Put in the centre", fanOpen: "Open their page", fanBirth: "Born", fanDeath: "Died", notFound: "No one found", people: n => `${n} people`,
   },
 };

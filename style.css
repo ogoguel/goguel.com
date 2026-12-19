@@ -182,30 +182,89 @@ footer { margin-top: 64px; padding: 20px 28px; border-top: 1px solid var(--line)
 .lightbox figure { margin: 0; max-width: min(900px, 100%); text-align: center; }
 .lightbox img { max-width: 100%; max-height: calc(100vh - 150px); border-radius: 8px; box-shadow: 0 20px 50px rgba(0,0,0,.4); }
 .lightbox figcaption { color: #eee6da; font-size: 15px; line-height: 1.5; margin-top: 14px; }
-#branches { width: 100%; min-width: 680px; display: block; border-radius: 14px; }
-#branches .cband.odd { fill: #f5ead8; }
-#branches .cband.even { fill: #ecdcc3; }
-#branches .cband-label { font: 600 28px var(--serif); fill: #8f6f52; }
-#branches .cband-years { font: 11px var(--sans); fill: #9c7d60; }
-#branches .lane { fill: none; stroke-width: 7; stroke-linecap: round; }
-#branches .lane.main { stroke: var(--accent); }
-#branches .lane.branch { stroke: #3f7a5a; }
-#branches .lane.faint { stroke-dasharray: 2 9; stroke-width: 4; opacity: .6; }
-#branches .origin { font: italic 13px var(--serif); fill: #3f7a5a; text-anchor: middle; }
-#branches .wedding circle { fill: none; stroke: #b08a3e; stroke-width: 3.5; }
-#branches .wedding-label { font: italic 15px var(--serif); fill: #8a6a2e; }
-#branches .col-head { font: 600 20px var(--serif); text-anchor: middle; }
-#branches .col-head.main { fill: var(--accent); }
-#branches .col-head.branch { fill: #2f5e45; }
-#branches .pnode circle { fill: var(--card); stroke-width: 3; }
-#branches .pnode.main circle, #branches .pnode.shared circle { stroke: var(--accent); }
-#branches .pnode.branch circle { stroke: #3f7a5a; }
-#branches .pnode.shared circle { stroke-width: 4; }
-#branches .pnum { font: 600 13px var(--serif); fill: var(--accent); text-anchor: middle; }
-#branches .pname { font: 600 15px var(--serif); fill: var(--ink); }
-#branches .pyears { font: 12px var(--sans); fill: var(--muted); }
-#branches .pnode:hover circle { fill: var(--accent-soft); }
-#branches .pnode:hover .pname { fill: var(--accent); }
+.lanes { width: 100%; min-width: 680px; display: block; border-radius: 14px; }
+.lanes .cband.odd { fill: #f5ead8; }
+.lanes .cband.even { fill: #ecdcc3; }
+.lanes .cband-label { font: 600 28px var(--serif); fill: #8f6f52; }
+.lanes .cband-years { font: 11px var(--sans); fill: #9c7d60; }
+.lanes .lane { fill: none; stroke-width: 7; stroke-linecap: round; }
+.lanes .lane.main { stroke: var(--accent); }
+.lanes .lane.branch { stroke: #3f7a5a; }
+.lanes .lane.faint { stroke-dasharray: 2 9; stroke-width: 4; opacity: .6; }
+.lanes .origin { font: italic 13px var(--serif); fill: #3f7a5a; text-anchor: middle; }
+.lanes .wedding circle { fill: none; stroke: #b08a3e; stroke-width: 3.5; }
+.lanes .wedding-label { font: italic 15px var(--serif); fill: #8a6a2e; }
+.lanes .col-head { font: 600 20px var(--serif); text-anchor: middle; }
+.lanes .col-head.main { fill: var(--accent); }
+.lanes .col-head.branch { fill: #2f5e45; }
+.lanes .pnode circle { fill: var(--card); stroke-width: 3; }
+.lanes .pnode.main circle, .lanes .pnode.shared circle { stroke: var(--accent); }
+.lanes .pnode.branch circle { stroke: #3f7a5a; }
+.lanes .pnode.shared circle { stroke-width: 4; }
+.lanes .pnum { font: 600 13px var(--serif); fill: var(--accent); text-anchor: middle; }
+.lanes .pname { font: 600 15px var(--serif); fill: var(--ink); }
+.lanes .pyears { font: 12px var(--sans); fill: var(--muted); }
+.lanes .pnode:hover circle { fill: var(--accent-soft); }
+.lanes .pnode:hover .pname { fill: var(--accent); }
+
+/* ---------- Allondans pages ---------- */
+.hero + .village-sec, .village-sec { max-width: 1000px; margin: 30px auto 0; padding: 0 28px; }
+.village-sec h2 { font-size: 28px; margin: 24px 0 6px; text-align: center; }
+.sec-intro { color: var(--muted); text-align: center; max-width: 680px; margin: 0 auto 18px; }
+.stats { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px 34px; margin-top: 26px; }
+.stats div { display: flex; flex-direction: column; align-items: center; }
+.stats b { font: 600 30px/1.1 var(--serif); color: #9a6a1f; }
+.stats span { font-size: 13px; color: var(--muted); }
+.legend { max-width: 900px; margin: 0 auto 14px; padding: 0 28px; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px 24px; font-size: 13.5px; color: #5c5349; }
+.legend span { display: inline-flex; align-items: center; gap: 4px; }
+.legend svg.lanes { width: auto; min-width: 0; border-radius: 0; }
+.lanes .pnode.dim { opacity: .35; }
+.lanes .pnode.lit circle { fill: #fbf0da; }
+.lanes .pnode .halo { fill: #f0d699 !important; stroke: #c08a2c !important; stroke-width: 1.5 !important; opacity: .8; }
+.lanes .pnode.lit .pname { fill: #5a3d0e; }
+
+/* All roads lead to Allondans */
+.roads { max-width: 1080px; margin: 34px auto 0; padding: 0 20px; }
+.roads h2 { font-size: 30px; margin: 24px 0 6px; text-align: center; }
+.roads { max-width: 1240px; }
+.roads-wrap { position: relative; overflow-x: auto; }
+#roads { min-width: 900px; }
+#roads .fr .dep { fill: #efe2c8; fill-opacity: .75; stroke: #c9b08a; stroke-width: .8; stroke-linejoin: round; }
+#roads .fr .dep.home { fill: #e7c98f; stroke: #b08a3e; }
+#roads .fr .dep:hover { fill: #e9d6b0; }
+#roads .thread { fill: none; stroke-width: 2; stroke-opacity: .7; stroke-linecap: round; pointer-events: none; transition: stroke-opacity .2s, stroke-width .2s; }
+#roads .thread.main, #roads .thread.shared { stroke: var(--accent); }
+#roads .thread.branch { stroke: #3f7a5a; }
+#roads.focus .thread { stroke-opacity: .12; }
+#roads.focus .thread.hl { stroke-opacity: 1; stroke-width: 3; }
+#roads .home .glow { fill: #f0d699; opacity: .7; }
+#roads .home .star { fill: #c08a2c; stroke: #fff8e8; stroke-width: 1.2; }
+#roads .pname, #roads .pyears { paint-order: stroke; stroke: #f3e7d2; stroke-width: 4px; stroke-linejoin: round; }
+#roads .hname { font: 600 17px var(--serif); fill: #5a3d0e; paint-order: stroke; stroke: #fbf3e2; stroke-width: 4px; }
+.roads-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 16px; margin-top: 12px; font-size: 13px; color: #5c5349; }
+.roads-legend svg.lanes { width: auto; min-width: 0; border-radius: 0; }
+.roads-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.roads-legend p { flex-basis: 100%; text-align: center; color: var(--muted); font-size: 12.5px; margin: 6px 0 0; }
+
+/* Century by century */
+.fam-legend { display: flex; justify-content: center; gap: 8px; margin-bottom: 14px; }
+.crow { display: grid; grid-template-columns: 190px 1fr; gap: 16px; padding: 14px 0; border-top: 1px solid var(--line); }
+.chead b { display: block; font: italic 600 19px var(--serif); color: var(--ink); }
+.chead .cnums { display: block; font-size: 13px; color: #8a5f17; margin: 2px 0 6px; }
+.chead .cbar { display: inline-block; width: 120px; height: 8px; background: var(--line); border-radius: 4px; vertical-align: middle; }
+.chead .cbar i { display: block; height: 100%; background: #c08a2c; border-radius: 4px; }
+.chead .cn { font-size: 12px; color: var(--muted); margin-left: 6px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; align-content: flex-start; }
+.vchip { display: inline-flex; align-items: baseline; gap: 5px; padding: 4px 10px; border-radius: 14px; font-size: 13.5px; text-decoration: none;
+  color: var(--ink); background: var(--card); border: 1px solid var(--line); border-left: 4px solid #b3a796; }
+.vchip.fam-0 { border-left-color: var(--accent); }
+.vchip.fam-1 { border-left-color: #3f7a5a; }
+.vchip:hover { border-color: var(--accent); background: var(--accent-soft); }
+.vchip .ev { color: #9a6a1f; font-weight: 700; letter-spacing: 1px; }
+.vchip small { color: var(--muted); font-size: 11.5px; }
+.vchip .tag { font-style: normal; font-size: 10.5px; border-radius: 8px; padding: 0 6px; color: #fff; }
+.vchip .tag.main { background: var(--accent); } .vchip .tag.branch { background: #3f7a5a; } .vchip .tag.mayor { background: #2f5d7c; }
+@media (max-width: 760px) { .crow { grid-template-columns: 1fr; gap: 8px; } }
 
 /* Brothers and sisters beside each generation's card */
 .sibs { flex: 0 0 190px; display: flex; flex-direction: column; gap: 6px; padding-top: 4px; }

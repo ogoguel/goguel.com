@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Les Goguel · Allondans</title>
+  <link rel="stylesheet" href="style.css?v=20261219r">
+</head>
+<body data-title="titleAllondans">
+  <header class="top">
+    <a class="brand" href="index.html">Goguel</a>
+    <nav><a href="index.html" data-t="navHome">Accueil</a><a href="lignee.html" data-t="navLine">La lignée</a><a href="branches.html" data-t="navBranches">Deux branches</a><a href="allondans.html" class="on" data-t="navAllondans">Allondans</a><a href="arbre.html" data-t="navTree">Arbre complet</a><a href="vue.html" data-t="navOverview">Vue d'ensemble</a></nav>
+  </header>
+
+  <section class="hero">
+    <h1 data-t="allondansTitle"></h1>
+    <p data-t="allondansIntro"></p>
+    <div class="stats" id="stats"></div>
+  </section>
+
+  <section class="roads">
+    <h2 data-t="roadsTitle"></h2>
+    <p class="sec-intro" data-t="roadsIntro"></p>
+    <div class="roads-wrap"><svg id="roads" class="lanes" role="img"></svg></div>
+    <div class="roads-legend" id="roadsLegend"></div>
+  </section>
+
+  <section class="village-sec">
+    <h2 data-t="centuriesTitle"></h2>
+    <p class="sec-intro" data-t="centuriesIntro"></p>
+    <div id="centuries"></div>
+  </section>
+
+  <footer><span data-t="footer">Généalogie de la famille Goguel</span></footer>
+
+  <script src="data/data.js?v=20261219r"></script>
+  <script src="site.js?v=20261219r"></script>
+  <script src="data/places.js?v=20261219r"></script>
+  <script src="data/france.js?v=20261219r"></script>
+  <script>
+    // Everyone in the whole tree with a trace in Allondans: born or baptized, married, dead or buried there,
+    // or named its mayor in their notes.
+    const marriages = {};   // person -> [family] married in Allondans
+    Object.entries(F).forEach(([fid, f]) => {
+      if (atVillage(f.m)) [f.h, f.w].filter(Boolean).forEach(id => (marriages[DUP[id] || id] ||= []).push(f));
+    });
+    const isMayor = id => copiesOf(id).some(i => /maire d.allondans/i.test((P[i].n || "") + " " + (P[i].o || "")));
+    const people = Object.keys(P).filter(id => !DUP[id]).map(id => {
+      const h = inVillage(id), m = marriages[id] || [], mayor = isMayor(id);
+      if (!h.b && !h.d && !m.length && !mayor) return null;
+      const yb = h.b ? evYear(id, ["b", "c"]) : null, yd = h.d ? evYear(id, ["d", "u"]) : null;
+      const ym = m.map(f => year(f.m)).filter(Boolean);
+      const first = [yb, ...ym, yd].filter(v => v != null);
+      return { id, b: h.b, d: h.d, m: m.length > 0, mayor, yb, yd, ym, y: first.length ? Math.min(...first) : null };
+    }).filter(Boolean);
+
+    // ---------- Figures ----------
+    const surnames = new Set(people.map(p => P[p.id].s).filter(Boolean));
+    const ys = people.flatMap(p => [p.yb, p.yd, ...p.ym]).filter(v => v != null);
+    const nMar = new Set(people.flatMap(p => marriages[p.id] || [])).size;
+    const stat = (n, l) => `<div><b>${n}</b><span>${l}</span></div>`;
+    document.getElementById("stats").innerHTML = stat(people.length, T.statPeople) + stat(people.filter(p => p.b).length, T.statBirths) +
+      stat(nMar, T.statMarriages) + stat(people.filter(p => p.d).length, T.statDeaths) + stat(surnames.size, T.statSurnames) +
+      stat(`${Math.round(Math.min(...ys))}–${Math.round(Math.max(...ys))}`, T.statSpan);
+
+
+    // ---------- Century by century ----------
+    const counts = {};
+    people.forEach(p => counts[P[p.id].s] = (counts[P[p.id].s] || 0) + 1);
+    const topNames = Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 2).map(e => e[0]);
+    const famCls = s => topNames.includes(s) ? "fam-" + topNames.indexOf(s) : "fam-x";
+    const rows = {};
+    people.forEach(p => (rows[p.y != null ? Math.floor(p.y / 100) + 1 : 0] ||= []).push(p));
+    const lineGen = id => LINE.findIndex(g => [].concat(g).includes(id));
+    const max = Math.max(...Object.values(rows).map(r => r.length));
+
+    let h = `<div class="fam-legend">${topNames.map((s, i) => `<span class="vchip fam-${i}"><span class="sc">${esc(s)}</span></span>`).join("")}<span class="vchip fam-x">${T.others}</span></div>`;
+    Object.keys(rows).map(Number).sort((a, b) => (a || 99) - (b || 99)).forEach(c => {
+      const r = rows[c].sort((a, b) => (a.y ?? 0) - (b.y ?? 0));
+      const nb = r.filter(p => p.b).length, nm = r.filter(p => p.m).length, nd = r.filter(p => p.d).length;
+      h += `<div class="crow"><div class="chead"><b>${c ? T.century(c) : T.undatedHead}</b>
+          <span class="cnums">° ${nb} · ⚭ ${nm} · † ${nd}</span>
+          <span class="cbar"><i style="width:${r.length / max * 100}%"></i></span><span class="cn">${r.length}</span></div>
+        <div class="chips">${r.map(p => {
+          const pp = P[p.id], gi = lineGen(p.id);
+          const tip = [fullName(p.id), p.b && eventText(evOf(p.id, ["b", "c"])) && `${T.birth} : ${eventText(evOf(p.id, ["b", "c"]))}`,
+            ...(marriages[p.id] || []).map(f => `${T.marriedAt} : ${eventText(f.m)} (${fullName(spouseIn(f, p.id))})`),
+            p.d && `${T.death} : ${eventText(evOf(p.id, ["d", "u"]))}`].filter(Boolean).join("\n");
+          return `<a class="vchip ${famCls(pp.s)}" href="arbre.html#${p.id}" title="${esc(tip)}">
+            <span class="ev">${p.b ? "°" : ""}${p.m ? "⚭" : ""}${p.d ? "†" : ""}</span>
+            ${esc((pp.g || "").split(" ").slice(0, 2).join(" "))} <span class="sc">${esc(pp.s)}</span>
+            <small>${esc(lifespan(p.id))}</small>
+            ${gi >= 0 ? `<em class="tag main">${T.gen} ${gi + 1}</em>` : BRANCH.includes(p.id) ? `<em class="tag branch">${T.louiseLine}</em>` : ""}
+            ${p.mayor ? `<em class="tag mayor">${T.mayor}</em>` : ""}</a>`;
+        }).join("")}</div></div>`;
+    });
+    document.getElementById("centuries").innerHTML = h;
+  </script>
+  <script src="allondans-map.js?v=20261219r"></script>
+</body>
+</html>
