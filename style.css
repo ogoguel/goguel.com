@@ -416,3 +416,15 @@ footer a:hover { color: var(--accent); }
   .top nav { overflow-x: auto; white-space: nowrap; scrollbar-width: none; min-width: 0; }
   .top nav::-webkit-scrollbar { display: none; }
 }
+/* sources.html */
+.book { display: grid; grid-template-columns: 170px 1fr; gap: 24px; align-items: start; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 20px; }
+.book img { width: 100%; display: block; border-radius: 3px; box-shadow: 0 8px 22px rgba(0,0,0,.18); }
+.book p { margin: 0 0 10px; }
+.book-title { font: 20px/1.35 var(--serif); }
+.book-links { font-size: 14px; }
+.srclist { padding-left: 20px; }
+.srclist li { margin-bottom: 4px; }
+@media (max-width: 600px) {
+  .book { grid-template-columns: 110px 1fr; gap: 16px; padding: 14px; }
+  .book-title { font-size: 17px; }
+}
