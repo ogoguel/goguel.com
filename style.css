@@ -385,3 +385,34 @@ footer a:hover { color: var(--accent); }
 .vase-link.on-line { stroke: var(--accent); stroke-width: 3; }
 .ov-hint { position: absolute; left: 14px; bottom: 6px; margin: 0; font-size: 13px; color: var(--muted); background: rgba(255,253,249,.85); padding: 4px 8px; border-radius: 6px; }
 @media (max-width: 700px) { .ov-tools input { width: 150px; } .ov-hint { display: none; } }
+
+/* ---------- 1413: the first mention (guiot.html) ---------- */
+.docpage .hero { padding-bottom: 8px; }
+.docpage .kicker { text-transform: uppercase; letter-spacing: .14em; font-size: 12px; color: var(--accent); margin: 0 0 10px; }
+.scan { max-width: 760px; margin: 24px auto 0; padding: 0 28px; text-align: center; }
+.scan img { width: 100%; max-height: 80vh; object-fit: contain; border-radius: 8px; border: 1px solid var(--line); box-shadow: 0 10px 30px rgba(0,0,0,.12); background: var(--card); }
+.scan figcaption { font-size: 13px; color: var(--muted); margin-top: 8px; }
+.docsec { max-width: 760px; margin: 40px auto 0; padding: 0 28px; }
+.docsec h2 { font-size: 28px; margin: 0 0 14px; }
+.docsec h3 { font-size: 18px; margin: 22px 0 8px; }
+.docsec h3 .muted { font: 400 13px var(--sans); }
+.sec-note { color: var(--muted); font-size: 14px; }
+.facts-list { display: grid; grid-template-columns: 170px 1fr; gap: 8px 18px; margin: 0; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; }
+.facts-list dt { color: var(--muted); font-size: 14px; }
+.facts-list dd { margin: 0; }
+.facts-list .muted { font-size: 13px; }
+.transcr { margin: 0; padding: 14px 18px; background: var(--card); border: 1px solid var(--line); border-left: 3px solid var(--line); border-radius: 8px; font: italic 17px/1.7 var(--serif); }
+.transcr.highlight, .highlight-p { border-left-color: var(--accent); }
+.highlight-p { border-left: 3px solid var(--accent); padding-left: 14px; }
+.transcr b { font-style: normal; color: var(--accent); }
+.refs li, .docsec ul li { margin-bottom: 8px; }
+.doclink { margin: 10px 0 0; font-size: 14px; }
+@media (max-width: 600px) {
+  .facts-list { grid-template-columns: 1fr; gap: 2px; }
+  .facts-list dd { margin-bottom: 10px; }
+  .docsec, .scan { padding: 0 16px; }
+}
+@media (max-width: 600px) {
+  .top nav { overflow-x: auto; white-space: nowrap; scrollbar-width: none; min-width: 0; }
+  .top nav::-webkit-scrollbar { display: none; }
+}
