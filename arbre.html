@@ -3,20 +3,31 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Les Goguel · Arbre complet</title>
-  <link rel="stylesheet" href="style.css?v=20261220b">
+  <title>Les Goguel · Rechercher une personne</title>
+  <meta name="description" content="Plus de mille personnes de la famille Goguel et de ses alliés : recherche par nom, lieu ou année.">
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Les Goguel">
+  <meta property="og:title" content="Les Goguel · Rechercher une personne">
+  <meta property="og:description" content="Plus de mille personnes de la famille Goguel et de ses alliés : recherche par nom, lieu ou année.">
+  <meta property="og:url" content="https://goguel.com/arbre.html">
+  <meta property="og:image" content="https://goguel.com/img/partage.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="style.css?v=20261222c">
 </head>
 <body data-title="titleTree">
   <header class="top">
     <a class="brand" href="index.html">Goguel</a>
-    <nav><a href="index.html" data-t="navHome">Accueil</a><a href="lignee.html" data-t="navLine">La lignée</a><a href="branches.html" data-t="navBranches">Deux branches</a><a href="allondans.html" data-t="navAllondans">Allondans</a><a href="guiot.html" data-t="navGuiot">1413</a><a href="arbre.html" class="on" data-t="navTree">Arbre complet</a><a href="vue.html" data-t="navOverview">Vue d'ensemble</a><a href="sources.html" data-t="navSources">Sources</a></nav>
+    <nav><details class="menu"><summary data-t="navStory">L'histoire</summary><div><a href="lignee.html" data-t="navLine">La lignée</a><a href="branches.html" data-t="navBranches">Deux branches</a><a href="allondans.html" data-t="navAllondans">Allondans</a><a href="guiot.html" data-t="navGuiot">La première mention (1413)</a></div></details><details class="menu"><summary class="on" data-t="navPeople">L'arbre</summary><div><a href="arbre.html" class="on" aria-current="page" data-t="navTree">Rechercher une personne</a><a href="vue.html" data-t="navOverview">Éventail des ancêtres</a></div></details><a href="sources.html" data-t="navSources">Sources</a></nav>
   </header>
 
   <div class="browser">
     <aside class="side">
       <div class="search">
-        <input id="q" type="search" data-t-placeholder="search" autocomplete="off">
-        <div class="count" id="count"></div>
+        <input id="q" type="search" data-t-placeholder="search" data-t-label="homeSearchLabel" autocomplete="off">
+        <div class="count" id="count" role="status"></div>
       </div>
       <ul id="list"></ul>
     </aside>
@@ -27,31 +38,23 @@
     <span data-t="footer">Généalogie de la famille Goguel</span>
   </footer>
 
-  <script src="data/data.js?v=20261220b"></script>
-  <script src="site.js?v=20261220b"></script>
+  <script src="data/data.js?v=20261222c"></script>
+  <script src="site.js?v=20261222c"></script>
   <script>
-    const ids = Object.keys(P).sort((a, b) =>
-      (P[a].s || "").localeCompare(P[b].s || "", "fr") || (P[a].g || "").localeCompare(P[b].g || "", "fr"));
-    const haystack = Object.fromEntries(ids.map(id => {
-      const p = P[id];
-      return [id, [fullName(id), p.b && p.b.join(" "), p.d && p.d.join(" "), p.o]
-        .join(" ").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase()];
-    }));
+    const surnames = new Set(Object.values(P).map(p => p.s)).size, total = Object.keys(P).length;
 
     // ---- Left: searchable list, grouped by surname ----
     function renderList() {
-      const q = document.getElementById("q").value.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
-      const words = q.split(/\s+/).filter(Boolean);
-      const hits = ids.filter(id => words.every(w => haystack[id].includes(w)));
+      const hits = findPeople(document.getElementById("q").value);
       let html = "", last = null;
       for (const id of hits) {
         const s = P[id].s || T.noName;
         if (s !== last) { html += `<li class="letter"><span class="sc">${esc(s)}</span></li>`; last = s; }
         html += `<li><a href="#${id}" data-id="${id}"><span>${esc(P[id].g || "?")}</span><span class="muted">${lifespan(id)}</span></a></li>`;
       }
-      document.getElementById("list").innerHTML = html;
+      document.getElementById("list").innerHTML = html || `<li class="none">${T.noResult}</li>`;
       document.getElementById("count").textContent =
-        T.count(hits.length, ids.length, new Set(ids.map(i => P[i].s)).size);
+        T.count(hits.length, total, surnames);
       markCurrent();
     }
 
@@ -62,7 +65,7 @@
     // ---- Right: the person ----
     function current() {
       const id = location.hash.slice(1);
-      return P[id] ? id : "I1";
+      return P[id] ? id : null;
     }
 
     function box(id, self = false) {
@@ -83,8 +86,32 @@
         `<div class="col">${c.map(x => box(x, i === 0)).join("")}</div>`).join("")}</div>`;
     }
 
+    // How this person connects to the main line, one step per relative
+    function lineLink(id) {
+      const path = pathToLine(id), gen = k => LINE.findIndex(g => [].concat(g).includes(k)) + 1;
+      if (!path) return `<p class="muted">${T.noLink}</p>`;
+      const last = path.length ? path[path.length - 1][1] : id;
+      const badge = `<a class="gen-badge" href="lignee.html#${last}">${T.inLine(gen(last))}</a>`;
+      if (!path.length) return `<p>${badge}</p>`;
+      let prev = id;
+      return `<ol class="path">${path.map(([rel, k]) => {
+        const word = T.rel[rel][P[prev].x] || T.rel[rel].U;
+        prev = k;
+        return `<li><span class="muted">${word}</span> ${personLink(k)}${k === last ? " " + badge : ""}</li>`;
+      }).join("")}</ol>`;
+    }
+
+    // Without a person in the address: a welcome and a few people to start with
+    function renderWelcome() {
+      document.getElementById("main").innerHTML = `<h1>${T.welcomeTitle}</h1><p>${T.welcomeText}</p>
+        <div class="starters pedigree">${["I220", "I224", "I41", "I39", "I13", "I14"].map(i => box(i)).join("")}</div>`;
+      document.title = T.titleTree;
+      markCurrent();
+    }
+
     function renderPerson() {
       const id = current(), p = P[id];
+      if (!id) return renderWelcome();
       const row = (label, v) => v ? `<div><span>${label}</span>${v}</div>` : "";
       const par = parentsOf(id);
       const fams = (p.fs || []).map(fid => {
@@ -103,10 +130,12 @@
           <div class="sub">${lifespan(id)}${p.o ? " · " + esc(p.o) : ""}</div></div></div>
 
         <div class="card facts" style="margin-top:20px">
-          ${row(T.birth, esc(eventText(p.b)))}${row(T.baptism, esc(eventText(p.c)))}
+          ${row(birthLabel(p.b), esc(eventText(p.b)))}${row(T.baptism, esc(eventText(p.c)))}
           ${row(T.death, esc(eventText(p.d)))}${row(T.burial, esc(eventText(p.u)))}
           ${row(T.father, personLink(par.father))}${row(T.mother, personLink(par.mother))}
         </div>
+
+        <h2>${T.lineLink}</h2>${lineLink(id)}
 
         ${p.n ? `<h2>${T.notes}</h2><p class="card note" style="border-left:3px solid var(--accent-soft)">${esc(p.n)}</p>` : ""}
         ${documents(id) ? `<h2>${T.documents}</h2><div class="docs">${documents(id)}</div>` : ""}
@@ -116,6 +145,8 @@
 
         ${fams ? `<h2>${T.unions}</h2>${fams}` : ""}
         ${siblings.length ? `<h2>${T.siblings}</h2><ul>${siblings.map(s => `<li>${personLink(s)}</li>`).join("")}</ul>` : ""}
+
+        <p class="contribute">${T.contribute} <a href="mailto:webmaster@goguel.com?subject=${encodeURIComponent(T.mailSubject(fullName(id)))}&body=${encodeURIComponent(T.mailBody("https://goguel.com/arbre.html#" + id))}">${T.contributeLink}</a></p>
       `;
       document.title = `${fullName(id)} · Goguel`;
       markCurrent();
@@ -124,6 +155,7 @@
 
     document.getElementById("q").addEventListener("input", renderList);
     window.addEventListener("hashchange", renderPerson);
+    document.getElementById("q").value = new URLSearchParams(location.search).get("q") || "";
     renderList();
     renderPerson();
     const on = document.querySelector("#list a.on"), list = document.getElementById("list");

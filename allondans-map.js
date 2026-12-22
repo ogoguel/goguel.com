@@ -6,9 +6,9 @@
 (function () {
   const main = LINE.slice(0, LINE.indexOf(BRANCH_JOIN)), shared = LINE.slice(LINE.indexOf(BRANCH_JOIN));
   const W = 1240, XL = 330, XR = 910, XM = 620;
-  const Y0 = 1420, Y1 = 2030, K = 2.6, TOP = 70;
+  const Y0 = 1400, Y1 = 2030, K = 2.6, TOP = 70;
   const yy = y => TOP + (y - Y0) * K;
-  const bYear = id => evYear(id, ["b", "c"]), dYear = id => evYear(id, ["d", "u"]);
+  const bYear = id => evYear(id, ["b", "c"]);
 
   // ---------- Lanes ----------
   const by = BRANCH.map(bYear);
@@ -105,8 +105,7 @@
     const name = ids.length > 1 ? esc(ids.map(i => P[i].g.split(" ")[0]).join(" & ")) + ' <tspan class="sc">Goguel</tspan>' : nameHtml(id, true);
     let years;
     if (ids.length > 1) years = esc(ids.every(i => P[i].v) ? T.living : ids.map(i => year(P[i].b)).join(", "));
-    else if (P[id].v) years = esc(T.living);
-    else { const b = bYear(id), d = dYear(id); years = `${b != null ? Math.round(b) : "?"} – ${d != null ? Math.round(d) : ""}`; }
+    else years = esc(lifespan(id));
     return `<a href="arbre.html#${id}" class="pnode ${cls} ${lit ? "lit" : "dim"}" data-p="${ids.join(" ")}"><title>${esc(ids.map(fullName).join("\n"))}</title>
       ${lit ? `<circle cx="${x}" cy="${y}" r="23" class="halo"/>` : ""}
       <circle cx="${x}" cy="${y}" r="15"/>
@@ -125,11 +124,23 @@
   svg.innerHTML = html;
 
   // Hover a person: their thread stands out, the others fade
+  let tapped = null;
+  const off = () => { svg.classList.remove("focus"); svg.querySelectorAll(".thread.hl").forEach(t => t.classList.remove("hl")); };
   svg.querySelectorAll(".pnode").forEach(a => {
     const ids = a.dataset.p.split(" ");
     const mine = [...svg.querySelectorAll(".thread")].filter(t => ids.includes(t.dataset.p));
-    a.addEventListener("mouseenter", () => { svg.classList.add("focus"); mine.forEach(t => t.classList.add("hl")); });
-    a.addEventListener("mouseleave", () => { svg.classList.remove("focus"); mine.forEach(t => t.classList.remove("hl")); });
+    const on = () => { off(); svg.classList.add("focus"); mine.forEach(t => t.classList.add("hl")); };
+    a.addEventListener("mouseenter", on);
+    a.addEventListener("mouseleave", off);
+    a.addEventListener("focus", on);
+    a.addEventListener("blur", off);
+    // Touch: the first tap shows the thread, the second opens the page
+    let touch = false;
+    a.addEventListener("pointerdown", e => { touch = e.pointerType === "touch"; });
+    a.addEventListener("click", e => {
+      if (!touch) return;
+      if (tapped !== a) { e.preventDefault(); tapped = a; on(); }
+    });
   });
 
   document.getElementById("roadsLegend").innerHTML =

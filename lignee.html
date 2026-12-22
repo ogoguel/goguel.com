@@ -4,12 +4,23 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Les Goguel · La lignée</title>
-  <link rel="stylesheet" href="style.css?v=20261220b">
+  <meta name="description" content="Les 17 générations de la famille Goguel, d'Huguenin, arbalétrier à Montbéliard en 1474, à aujourd'hui.">
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Les Goguel">
+  <meta property="og:title" content="Les Goguel · La lignée">
+  <meta property="og:description" content="Les 17 générations de la famille Goguel, d'Huguenin, arbalétrier à Montbéliard en 1474, à aujourd'hui.">
+  <meta property="og:url" content="https://goguel.com/lignee.html">
+  <meta property="og:image" content="https://goguel.com/img/partage.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="style.css?v=20261222c">
 </head>
 <body data-title="titleLinePage">
   <header class="top">
     <a class="brand" href="index.html">Goguel</a>
-    <nav><a href="index.html" data-t="navHome">Accueil</a><a href="lignee.html" class="on" data-t="navLine">La lignée</a><a href="branches.html" data-t="navBranches">Deux branches</a><a href="allondans.html" data-t="navAllondans">Allondans</a><a href="guiot.html" data-t="navGuiot">1413</a><a href="arbre.html" data-t="navTree">Arbre complet</a><a href="vue.html" data-t="navOverview">Vue d'ensemble</a><a href="sources.html" data-t="navSources">Sources</a></nav>
+    <nav><details class="menu"><summary class="on" data-t="navStory">L'histoire</summary><div><a href="lignee.html" class="on" aria-current="page" data-t="navLine">La lignée</a><a href="branches.html" data-t="navBranches">Deux branches</a><a href="allondans.html" data-t="navAllondans">Allondans</a><a href="guiot.html" data-t="navGuiot">La première mention (1413)</a></div></details><details class="menu"><summary data-t="navPeople">L'arbre</summary><div><a href="arbre.html" data-t="navTree">Rechercher une personne</a><a href="vue.html" data-t="navOverview">Éventail des ancêtres</a></div></details><a href="sources.html" data-t="navSources">Sources</a></nav>
   </header>
 
   <section class="hero">
@@ -18,6 +29,7 @@
     <img class="map" src="img/carte%20du%20pays%20de%20montb%C3%A9liard.jpg" alt="" data-t-alt="mapAlt" loading="lazy">
   </section>
 
+  <nav class="cent-nav" id="centNav" data-t-label="centuriesNav"></nav>
   <main class="line" id="line"></main>
 
 
@@ -25,8 +37,8 @@
     <span data-t="footer">Généalogie de la famille Goguel</span>
   </footer>
 
-  <script src="data/data.js?v=20261220b"></script>
-  <script src="site.js?v=20261220b"></script>
+  <script src="data/data.js?v=20261222c"></script>
+  <script src="site.js?v=20261222c"></script>
   <script>
     function fact(label, ev) {
       const t = eventText(ev);
@@ -55,7 +67,7 @@
           <h3><a href="arbre.html#${id}">${nameHtml(id)}</a></h3>
           <div class="years">${lifespan(id) || "&nbsp;"}</div></div></div>
         <div class="facts">
-          ${fact(T.birth, p.b || p.c)}${fact(T.death, p.d || p.u)}
+          ${fact(birthLabel(p.b), p.b || p.c)}${fact(T.death, p.d || p.u)}
           ${p.o ? `<div><span>${T.job}</span>${esc(p.o)}</div>` : ""}
           ${sp && sp.id ? `<div><span>${p.x === "F" ? T.husband : T.wife}</span>${personLink(sp.id)}${sp.fam.m ? ` <span class="muted" style="min-width:0">· ${T.marriage} ${esc(eventText(sp.fam.m))}</span>` : ""}</div>` : ""}
         </div>
@@ -73,7 +85,7 @@
       const y = born(ids[0]);
       const c = y ? Math.floor(y / 100) + 1 : null;
       if (c && c !== lastCentury) {
-        html += `<div class="century">${T.century(c)}</div>`;
+        html += `<div class="century" id="s${c}" data-c="${c}">${T.century(c)}</div>`;
         lastCentury = c;
       }
       // Brothers and sisters of the line's child: small cartouches beside the main card
@@ -86,6 +98,20 @@
     });
     document.getElementById("line").innerHTML = html;
 
+
+    // Century index, stuck under the top bar; the century being read is marked
+    const heads = [...document.querySelectorAll(".century")], cn = document.getElementById("centNav");
+    cn.innerHTML = heads.map(h => `<a href="#${h.id}">${T.century(+h.dataset.c)}</a>`).join("");
+    const mark = () => {
+      const y = cn.getBoundingClientRect().bottom + 40;
+      const k = heads.reduce((best, h, n) => h.getBoundingClientRect().top < y ? n : best, -1);
+      [...cn.children].forEach((a, n) => {
+        if (n === k && !a.classList.contains("on")) cn.scrollLeft = a.offsetLeft - cn.clientWidth / 2 + a.offsetWidth / 2;
+        a.classList.toggle("on", n === k);
+      });
+    };
+    addEventListener("scroll", mark, { passive: true });
+    mark();
 
     if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
   </script>

@@ -4,12 +4,23 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Les Goguel · 17 générations</title>
-  <link rel="stylesheet" href="style.css?v=20261220b">
+  <meta name="description" content="Six siècles d'une même famille du pays de Montbéliard, de 1413 à aujourd'hui : 17 générations, deux branches, un village.">
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Les Goguel">
+  <meta property="og:title" content="Les Goguel · 17 générations">
+  <meta property="og:description" content="Six siècles d'une même famille du pays de Montbéliard, de 1413 à aujourd'hui : 17 générations, deux branches, un village.">
+  <meta property="og:url" content="https://goguel.com/">
+  <meta property="og:image" content="https://goguel.com/img/partage.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="style.css?v=20261222c">
 </head>
 <body class="home" data-title="titleHome">
   <header class="top">
     <a class="brand" href="index.html">Goguel</a>
-    <nav><a href="index.html" class="on" data-t="navHome">Accueil</a><a href="lignee.html" data-t="navLine">La lignée</a><a href="branches.html" data-t="navBranches">Deux branches</a><a href="allondans.html" data-t="navAllondans">Allondans</a><a href="guiot.html" data-t="navGuiot">1413</a><a href="arbre.html" data-t="navTree">Arbre complet</a><a href="vue.html" data-t="navOverview">Vue d'ensemble</a><a href="sources.html" data-t="navSources">Sources</a></nav>
+    <nav><details class="menu"><summary data-t="navStory">L'histoire</summary><div><a href="lignee.html" data-t="navLine">La lignée</a><a href="branches.html" data-t="navBranches">Deux branches</a><a href="allondans.html" data-t="navAllondans">Allondans</a><a href="guiot.html" data-t="navGuiot">La première mention (1413)</a></div></details><details class="menu"><summary data-t="navPeople">L'arbre</summary><div><a href="arbre.html" data-t="navTree">Rechercher une personne</a><a href="vue.html" data-t="navOverview">Éventail des ancêtres</a></div></details><a href="sources.html" data-t="navSources">Sources</a></nav>
   </header>
 
   <main class="spiral-page">
@@ -20,15 +31,32 @@
         <p data-t="introHome"></p>
         <p class="muted" data-t="hintHome"></p>
       </div>
+      <form class="home-search" id="homeSearch" action="arbre.html" role="search">
+        <input id="hq" name="q" type="search" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="hqList" aria-autocomplete="list" data-t-placeholder="homeSearch" data-t-label="homeSearchLabel">
+        <ul id="hqList" role="listbox" hidden></ul>
+      </form>
       <p class="actions"><a class="btn" href="lignee.html" data-t="btnLine"></a><a class="btn ghost" href="arbre.html" data-t="btnTree"></a></p>
     </section>
-    <svg id="spiral" viewBox="-530 -530 1060 1060" role="img" aria-label="17 générations"></svg>
+    <div class="drawing">
+      <svg id="spiral" viewBox="0 -75 1000 1180" role="group" aria-label="17 générations"></svg>
+      <div class="layouts" id="layouts" role="group"></div>
+    </div>
+    <ol class="gen-list" id="genList"></ol>
   </main>
+
+  <section class="stories">
+    <h2 data-t="storiesTitle"></h2>
+    <div class="story-cards">
+      <a class="story" href="guiot.html"><img src="img/histoire-1413.jpg" alt="" loading="lazy"><b>1413</b><h3 data-t="story1"></h3><p data-t="story1Text"></p><span class="go" data-t="story1Link"></span></a>
+      <a class="story" href="lignee.html#I220"><img src="img/histoire-1474.jpg" alt="" loading="lazy"><b>1474</b><h3 data-t="story2"></h3><p data-t="story2Text"></p><span class="go" data-t="story2Link"></span></a>
+      <a class="story" href="branches.html"><img src="img/histoire-1892.jpg" alt="" loading="lazy"><b>1892</b><h3 data-t="story3"></h3><p data-t="story3Text"></p><span class="go" data-t="story3Link"></span></a>
+    </div>
+  </section>
 
   <footer><span data-t="footer">Généalogie de la famille Goguel</span></footer>
 
-  <script src="data/data.js?v=20261220b"></script>
-  <script src="site.js?v=20261220b"></script>
+  <script src="data/data.js?v=20261222c"></script>
+  <script src="site.js?v=20261222c"></script>
   <script>
     // ---------- The 17 generations, drawn in one of several layouts ----------
     // Guiot (before the line), then generations 1 to 17. y = birth year.
@@ -46,7 +74,7 @@
       const anchor = Math.abs(ux) < 0.35 ? "middle" : ux > 0 ? "start" : "end";
       const id = ids[0], pic = null;   // no portraits on the home page: numbers only
       const num = i === 0 ? "·" : i;
-      return `<g class="node${i === 0 ? " pre" : ""}" data-i="${i}" style="animation-delay:${200 + delay * 60}ms" tabindex="0">
+      return `<g class="node${i === 0 ? " pre" : ""}" data-i="${i}" style="animation-delay:${200 + delay * 60}ms" tabindex="0" role="link" aria-label="${esc(ids.map(p => `${fullName(p)}, ${lifespan(p)}`).join(" · "))}">
         <circle cx="${fx(x)}" cy="${fx(y)}" r="${size}" class="ring"/>
         ${pic ? `<clipPath id="c${i}"><circle cx="${fx(x)}" cy="${fx(y)}" r="${size - 3}"/></clipPath>
           <image href="img/${encodeURIComponent(pic.f)}" x="${fx(x - size)}" y="${fx(y - size * 1.25)}" width="${size * 2}" height="${size * 2.5}" clip-path="url(#c${i})" preserveAspectRatio="xMidYMid slice"/>
@@ -206,10 +234,10 @@
           const side = k % 2 ? 1 : -1, x = sway(p.y) + side * 95, y = yy(p.y);
           h += node(p, x, y, p.i === 0 ? 14 : 17 + 7 * p.i / 17, side, 0);
         });
-        return { box: `0 0 ${W} ${H}`, html: h };
+        return { box: `0 -75 ${W} ${H + 80}`, html: h };   // room above for the crown
       },
     };
-    const ORDER = ["rings", "spiral", "frieze", "clock", "tree"];
+    const ORDER = ["tree", "rings", "spiral", "frieze", "clock"];
 
     const svg = document.getElementById("spiral"), info = document.getElementById("info"), intro = info.innerHTML;
     function show(i) {
@@ -219,7 +247,7 @@
         const p = P[id], note = (p.n || "").split("\n").find(Boolean);
         return `<h2>${nameHtml(id)}</h2>
           <p class="years-big">${esc(lifespan(id))}</p>
-          ${p.b || p.c ? `<p>${T.born(p.x === "F")} ${esc(eventText(p.b || p.c))}</p>` : ""}
+          ${p.b || p.c ? `<p>${isMention(p.b) ? T.mention + " :" : T.born(p.x === "F")} ${esc(eventText(p.b || p.c))}</p>` : ""}
           ${p.o ? `<p>${esc(p.o)}</p>` : ""}
           ${note ? `<p class="muted">${esc(note)}</p>` : ""}`;
       }).join("");
@@ -241,14 +269,56 @@
     }
     svg.addEventListener("mouseleave", () => { info.innerHTML = intro; });
 
-    // Tabs in the header; without a choice in the address (#spiral...), the layout changes every day
-    const tabs = document.createElement("div");
-    tabs.className = "layouts";
-    tabs.innerHTML = ORDER.map(n => `<button data-layout="${n}">${T.layouts[n]}</button>`).join("");
-    document.querySelector(".top nav").before(tabs);
+    // Tabs under the drawing; the tree is the default, another shape can be in the address (#rings...)
+    const tabs = document.getElementById("layouts");
+    tabs.setAttribute("aria-label", T.layoutsLabel);
+    tabs.innerHTML = ORDER.map(n => `<button type="button" data-layout="${n}">${T.layouts[n]}</button>`).join("");
     tabs.addEventListener("click", e => { const n = e.target.dataset.layout; if (n) { history.replaceState(null, "", "#" + n); draw(n); } });
-    const today = ORDER[Math.floor(Date.now() / 86400000) % ORDER.length];
-    draw(ORDER.includes(location.hash.slice(1)) ? location.hash.slice(1) : today);
+    draw(ORDER.includes(location.hash.slice(1)) ? location.hash.slice(1) : "tree");
+
+    // On phones, a plain list of the generations replaces the drawing
+    let lastC = null;
+    document.getElementById("genList").innerHTML = base.map(({ ids, i, y }) => {
+      const c = century(y), head = c !== lastC ? `<li class="cent">${T.century(c)}</li>` : "";
+      lastC = c;
+      return head + `<li><a href="lignee.html#${ids[0]}"><span class="n">${i || "·"}</span><span>${ids.map(id =>
+        `<span class="who">${nameHtml(id)}<small>${esc(lifespan(id))}</small></span>`).join("")}</span></a></li>`;
+    }).join("");
+
+    // Search with suggestions: arrows and Enter, or a click
+    const hq = document.getElementById("hq"), hl = document.getElementById("hqList");
+    const lineIds = new Set(LINE.flat());
+    let active = -1;
+    const close = () => { hl.hidden = true; active = -1; hq.setAttribute("aria-expanded", "false"); hq.removeAttribute("aria-activedescendant"); };
+    function suggest() {
+      const q = hq.value.trim();
+      if (q.length < 2) return close();
+      const words = plain(q).split(/\s+/), hits = findPeople(q);
+      const rank = id => (words.every(w => plain(fullName(id)).includes(w)) ? 0 : 2) + (lineIds.has(id) ? 0 : 1);
+      const best = hits.map(id => [rank(id), id]).sort((a, b) => a[0] - b[0]).slice(0, 7).map(r => r[1]);
+      hl.innerHTML = best.map(id => `<li role="option" data-href="arbre.html#${id}"><span>${nameHtml(id)}</span><small>${esc(lifespan(id))}</small></li>`).join("")
+        + (hits.length > best.length ? `<li role="option" class="all" data-href="arbre.html?q=${encodeURIComponent(q)}">${T.allResults(hits.length)}</li>` : "")
+        + (hits.length ? "" : `<li class="none">${T.noResult}</li>`);
+      hl.querySelectorAll("[role=option]").forEach((li, k) => li.id = "hq" + k);
+      hl.hidden = false; active = -1; hq.setAttribute("aria-expanded", "true"); hq.removeAttribute("aria-activedescendant");
+    }
+    hq.addEventListener("input", suggest);
+    hq.addEventListener("focus", suggest);
+    hq.addEventListener("blur", close);
+    hq.addEventListener("keydown", e => {
+      const opts = [...hl.querySelectorAll("[role=option]")];
+      if (e.key === "Escape") close();
+      if ((e.key === "ArrowDown" || e.key === "ArrowUp") && !hl.hidden && opts.length) {
+        e.preventDefault();
+        active = (active + (e.key === "ArrowDown" ? 1 : active < 0 ? 0 : -1) + opts.length) % opts.length;
+        opts.forEach((o, k) => { o.classList.toggle("on", k === active); o.setAttribute("aria-selected", k === active); });
+        hq.setAttribute("aria-activedescendant", opts[active].id);
+      }
+      if (e.key === "Enter" && active >= 0) { e.preventDefault(); location.href = opts[active].dataset.href; }
+    });
+    hl.addEventListener("mousedown", e => e.preventDefault());   // keep the focus, so the list stays open until the click
+    hl.addEventListener("click", e => { const li = e.target.closest("[data-href]"); if (li) location.href = li.dataset.href; });
+    document.getElementById("homeSearch").addEventListener("submit", e => { if (!hq.value.trim()) e.preventDefault(); });
   </script>
 </body>
 </html>

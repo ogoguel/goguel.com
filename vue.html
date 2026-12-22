@@ -3,19 +3,31 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Les Goguel · Vue d'ensemble</title>
-  <link rel="stylesheet" href="style.css?v=20261220b">
+  <title>Les Goguel · Éventail des ancêtres</title>
+  <meta name="description" content="Tous les ancêtres connus en un seul dessin, à parcourir et à agrandir.">
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Les Goguel">
+  <meta property="og:title" content="Les Goguel · Éventail des ancêtres">
+  <meta property="og:description" content="Tous les ancêtres connus en un seul dessin, à parcourir et à agrandir.">
+  <meta property="og:url" content="https://goguel.com/vue.html">
+  <meta property="og:image" content="https://goguel.com/img/partage.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="style.css?v=20261222c">
 </head>
 <body data-title="titleOverview" class="overview-page">
   <header class="top">
     <a class="brand" href="index.html">Goguel</a>
-    <nav><a href="index.html" data-t="navHome">Accueil</a><a href="lignee.html" data-t="navLine">La lignée</a><a href="branches.html" data-t="navBranches">Deux branches</a><a href="allondans.html" data-t="navAllondans">Allondans</a><a href="guiot.html" data-t="navGuiot">1413</a><a href="arbre.html" data-t="navTree">Arbre complet</a><a href="vue.html" class="on" data-t="navOverview">Vue d'ensemble</a><a href="sources.html" data-t="navSources">Sources</a></nav>
+    <nav><details class="menu"><summary data-t="navStory">L'histoire</summary><div><a href="lignee.html" data-t="navLine">La lignée</a><a href="branches.html" data-t="navBranches">Deux branches</a><a href="allondans.html" data-t="navAllondans">Allondans</a><a href="guiot.html" data-t="navGuiot">La première mention (1413)</a></div></details><details class="menu"><summary class="on" data-t="navPeople">L'arbre</summary><div><a href="arbre.html" data-t="navTree">Rechercher une personne</a><a href="vue.html" class="on" aria-current="page" data-t="navOverview">Éventail des ancêtres</a></div></details><a href="sources.html" data-t="navSources">Sources</a></nav>
   </header>
 
+  <h1 class="sr-only" data-t="navOverview">Éventail des ancêtres</h1>
   <div class="ov-wrap" id="wrap">
-    <svg id="ov" role="img"><g id="vp"></g></svg>
+    <svg id="ov" role="group"><g id="vp"></g></svg>
     <div class="ov-tools">
-      <form id="find"><input id="q" type="search" data-t-placeholder="overviewSearch" autocomplete="off" list="names"><datalist id="names"></datalist></form>
+      <form id="find"><input id="q" type="search" data-t-placeholder="overviewSearch" data-t-label="homeSearchLabel" autocomplete="off" list="names"><datalist id="names"></datalist></form>
       <span class="ov-modes"><button type="button" data-mode="vase" data-t="fanVase">Vase</button><button type="button" data-mode="circle" data-t="fanCircle">Cercle</button></span>
       <button id="zin" type="button">+</button><button id="zout" type="button">−</button><button id="zfit" type="button">⤢</button>
     </div>
@@ -25,8 +37,8 @@
 
   <footer><span data-t="footer">Généalogie de la famille Goguel</span></footer>
 
-  <script src="data/data.js?v=20261220b"></script>
-  <script src="site.js?v=20261220b"></script>
+  <script src="data/data.js?v=20261222c"></script>
+  <script src="site.js?v=20261222c"></script>
   <script>
     // A circular fan of direct ancestors (no brothers and sisters): the person in the centre,
     // parents on the first ring, grandparents on the second, and so on. Each branch gets a
@@ -243,6 +255,10 @@
     function draw() {
       document.querySelectorAll(".ov-modes button").forEach(b => b.classList.toggle("on", b.dataset.mode === mode));
       mode === "circle" ? drawCircle() : drawVase();
+      svg.querySelectorAll(".fan-seg").forEach(g => {
+        g.setAttribute("tabindex", "0"); g.setAttribute("role", "button");
+        g.setAttribute("aria-label", [fullName(g.dataset.id), lifespan(g.dataset.id)].filter(Boolean).join(", "));
+      });
     }
     document.querySelectorAll(".ov-modes button").forEach(b => b.onclick = () => {
       mode = b.dataset.mode; localStorage.setItem("ovMode", mode); info.hidden = true; draw();
@@ -305,11 +321,18 @@
       g.classList.add("on");
       const id = g.dataset.id, p = P[id];
       info.innerHTML = `<b>${nameHtml(id)}</b>
-        ${p.b ? `<div>${T.fanBirth} : ${esc(eventText(p.b))}</div>` : ""}
+        ${p.b ? `<div>${isMention(p.b) ? T.mention : T.fanBirth} : ${esc(eventText(p.b))}</div>` : ""}
         ${p.d ? `<div>${T.fanDeath} : ${esc(eventText(p.d))}</div>` : ""}
         <div class="ov-actions"><button type="button" id="mk">${T.fanCenter}</button><a href="arbre.html#${id}">${T.fanOpen}</a></div>`;
       info.hidden = false;
       document.getElementById("mk").onclick = () => setRoot(id);
+    });
+
+    svg.addEventListener("keydown", e => {
+      if ((e.key !== "Enter" && e.key !== " ") || !e.target.closest(".fan-seg")) return;
+      e.preventDefault(); moved = 0;
+      e.target.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+      document.getElementById("mk")?.focus();
     });
 
     // Find a person and put them in the centre

@@ -4,12 +4,23 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Les Goguel · Deux branches</title>
-  <link rel="stylesheet" href="style.css?v=20261220b">
+  <meta name="description" content="Deux branches de la famille Goguel, séparées vers 1695 et réunies par un mariage en 1892.">
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Les Goguel">
+  <meta property="og:title" content="Les Goguel · Deux branches">
+  <meta property="og:description" content="Deux branches de la famille Goguel, séparées vers 1695 et réunies par un mariage en 1892.">
+  <meta property="og:url" content="https://goguel.com/branches.html">
+  <meta property="og:image" content="https://goguel.com/img/partage.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="style.css?v=20261222c">
 </head>
 <body data-title="titleBranchesPage">
   <header class="top">
     <a class="brand" href="index.html">Goguel</a>
-    <nav><a href="index.html" data-t="navHome">Accueil</a><a href="lignee.html" data-t="navLine">La lignée</a><a href="branches.html" class="on" data-t="navBranches">Deux branches</a><a href="allondans.html" data-t="navAllondans">Allondans</a><a href="guiot.html" data-t="navGuiot">1413</a><a href="arbre.html" data-t="navTree">Arbre complet</a><a href="vue.html" data-t="navOverview">Vue d'ensemble</a><a href="sources.html" data-t="navSources">Sources</a></nav>
+    <nav><details class="menu"><summary class="on" data-t="navStory">L'histoire</summary><div><a href="lignee.html" data-t="navLine">La lignée</a><a href="branches.html" class="on" aria-current="page" data-t="navBranches">Deux branches</a><a href="allondans.html" data-t="navAllondans">Allondans</a><a href="guiot.html" data-t="navGuiot">La première mention (1413)</a></div></details><details class="menu"><summary data-t="navPeople">L'arbre</summary><div><a href="arbre.html" data-t="navTree">Rechercher une personne</a><a href="vue.html" data-t="navOverview">Éventail des ancêtres</a></div></details><a href="sources.html" data-t="navSources">Sources</a></nav>
   </header>
 
   <section class="hero">
@@ -17,7 +28,7 @@
     <p data-t="branchesIntro"></p>
   </section>
 
-  <div class="branches-wrap"><svg id="branches" class="lanes" role="img"></svg></div>
+  <div class="branches-wrap"><svg id="branches" class="lanes" role="group"></svg></div>
 
   <div class="lightbox" id="lightbox" hidden>
     <figure><img src="img/tombe%20famille%20j%20goguel.jpg" alt="" data-t-alt="graveAlt"><figcaption data-t="graveCaption"></figcaption></figure>
@@ -25,8 +36,8 @@
 
   <footer><span data-t="footer">Généalogie de la famille Goguel</span></footer>
 
-  <script src="data/data.js?v=20261220b"></script>
-  <script src="site.js?v=20261220b"></script>
+  <script src="data/data.js?v=20261222c"></script>
+  <script src="site.js?v=20261222c"></script>
   <script>
     // Three columns on a vertical time axis: the main line (left), Louise Emma's line (right),
     // and below their marriage the shared line (middle).
