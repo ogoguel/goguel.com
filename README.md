@@ -2,7 +2,7 @@
 
 A small static website that presents a family history from a GEDCOM file.
 
-- `index.html`: the main line of descent, drawn as a tree (four other shapes in the tabs below the drawing), with a search box and three family stories.
+- `index.html`: the main line of descent, drawn as a tree (four other shapes in the tabs below the drawing), with a search box and four family stories.
 - `lignee.html`: the same line as a detailed timeline.
 - `branches.html`: two branches of the family that split and meet again.
 - `guiot.html`: the first written mention of the name (Guiot Goguel, Quingey), with transcription, translation and references.
